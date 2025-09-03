@@ -1,0 +1,1347 @@
+\documentclass[vietnamese,a4paper]{FEEEthesis}
+% Select option as `english' or `vietnamese' depending on your thesis is written in English or Vietnamese, respectively.
+% The following input fields must be provided in the language that you have selected in the language option above.
+% If you get a compiling error after changing the language option, please remove all auxiliary files and compile again
+% Run 2 times to make sure all Table of Contents, citations, etc. are updated
+
+% Thesis information (you should change this part according to your assigned topic)
+\thesistitle{Hệ thống điểm danh tự động sử dụng nhận diện gương mặt và mã QR trên Raspberry Pi 5}
+\thesisauthor{Võ Đinh Hoàng Linh}
+\thesisauthorID{42001046}
+\thesistype{Đồ án tổng hợp} % or PhD Thesis, etc.
+\thesismajor{Ngành Kỹ thuật điện tử - viễn thông}
+\thesislocationdate{TP. Hồ Chí Minh, Năm 2025}
+\advisorname{TS. Huỳnh Thanh Thiện}
+% End of the thesis information
+
+% Thesis information in English (you should adjust the option of \documentclass to [english,a4paper] and change this part according to your assigned topic)
+%\thesistitle{Automatic Attendance System using Facial Recognition and QR Codes on Raspberry Pi 5}
+%\thesisauthor{Võ Đinh Hoàng Linh}
+%\thesisauthorID{42001046}
+%\thesistype{Graduation Thesis} % or PhD Thesis, etc.
+%\thesismajor{Ngành Kỹ thuật điện tử - viễn thông}
+%\thesislocationdate{Ho Chi Minh City, Year 2025}
+%\advisorname{Dr. Huynh Thanh Thien}
+% End of the thesis information
+\usepackage{float}
+\usepackage{amsmath}
+\usepackage{fancyhdr} % Include the fancyhdr package
+\usepackage{datetime2} % Include datetime2 package for date
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{multicol}
+\usepackage{array}
+\usepackage{indentfirst}
+\usepackage{amssymb}
+% New command for Acknowledgment page
+\newcommand{\acknowledgment}{%
+  \clearpage % Start on a new page
+  \begin{center}
+    {\bfseries\fontsize{16}{16}\selectfont \MakeUppercase{\acknowledgmenttitle} \par} % Title in bold Times New Roman, size 16
+  \end{center}
+  \vspace{1cm} % Add some vertical space
+
+{\normalfont\fontsize{13}{15}\selectfont
+Tôi xin bày tỏ lòng biết ơn chân thành đến Trường Đại học Tôn Đức Thắng, đặc biệt là Khoa Điện - Điện tử, đã tạo điều kiện thuận lợi, cung cấp môi trường học tập chuyên nghiệp và hiện đại, giúp tôi tích lũy kiến thức chuyên môn và phát triển kỹ năng cá nhân trong suốt quá trình học tập. Tôi xin gửi lời cảm ơn sâu sắc đến quý Thầy Cô trong Khoa, những người đã tận tâm giảng dạy, truyền đạt những kiến thức quý giá và tạo nền tảng vững chắc cho sự trưởng thành của tôi.
+
+Đặc biệt, tôi xin gửi lời tri ân sâu sắc đến Thầy TS. Huỳnh Thanh Thiện, Giảng viên hướng dẫn đồ án của tôi. Sự tận tình hướng dẫn, những góp ý quý báu và định hướng khoa học của Thầy đã giúp tôi vượt qua các thách thức và hoàn thiện đồ án này một cách tốt nhất. Sự hỗ trợ và động viên của Thầy là nguồn cảm hứng lớn lao trong suốt quá trình thực hiện.
+
+Tôi cũng xin chân thành cảm ơn các thành viên trong Hội đồng bảo vệ đồ án, những người đã dành thời gian quý báu để lắng nghe, đánh giá và đưa ra những nhận xét mang tính xây dựng, góp phần quan trọng vào việc hoàn thiện đồ án tốt nghiệp của tôi.
+
+Cuối cùng, tôi xin gửi lời cảm ơn sâu sắc đến gia đình, bạn bè và những người thân yêu đã luôn đồng hành, động viên và ủng hộ tôi trong suốt hành trình học tập. Sự hy sinh, tình cảm và sự hỗ trợ không ngừng nghỉ của họ là động lực to lớn giúp tôi hoàn thành đồ án này.\\
+    \newline
+     % Add more text as needed
+    \begin{flushright}
+    \textit{{\cityname} \formatteddate} \\
+    \parbox[c]{\dimexpr\linewidth-16em}{\centering\textit{\author}}\\ % Center the author text relative to the line width
+\parbox[c]{\dimexpr\linewidth-16em}{\centering\textit{\signaturenote}}\\ % Center the author text relative to the line width
+  \end{flushright}
+  }
+  \clearpage % Finish the acknowledgment page and start a new page
+}
+
+% Command for Abstract page
+\newcommand{\summary}{%
+  \clearpage % Start on a new page
+  \begin{center}
+    {\bfseries\fontsize{16}{16}\selectfont \MakeUppercase{\thesistitleText} \par}
+    \vspace{1cm}
+    {\bfseries\fontsize{16}{16}\selectfont \MakeUppercase{\sumtitle} \par}
+  \end{center}
+  
+  \vspace{1cm}
+  {\normalfont\fontsize{13}{15}\selectfont 
+Trong bối cảnh các hệ thống điểm danh truyền thống còn tồn tại nhiều hạn chế như thao tác thủ công, dễ xảy ra gian lận và khó tích hợp với quản lý từ xa, đề tài này tập trung vào việc xây dựng một hệ thống điểm danh tự động tích hợp công nghệ nhận dạng khuôn mặt và mã QR trên nền tảng thiết bị nhúng hiệu năng thấp. 
+
+Hệ thống được thiết kế với mục tiêu nâng cao độ chính xác, khả năng tự động hóa và đảm bảo tính minh bạch trong việc theo dõi hoạt động ra vào của người dùng. Giải pháp được triển khai với kiến trúc tổng thể gồm các thành phần nhận diện khuôn mặt, kiểm tra giả mạo sinh trắc học, xử lý mã QR dành cho khách mời, giao diện người dùng thân thiện và kết nối dữ liệu thời gian thực với nền tảng lưu trữ đám mây. 
+
+Trong quá trình vận hành, thiết bị có thể tự động phát hiện sự hiện diện của người dùng, thực hiện phân tích hình ảnh để xác thực danh tính và ghi nhận kết quả điểm danh một cách nhanh chóng, chính xác. Hệ thống còn hỗ trợ khả năng quản lý từ xa thông qua giao diện web, đồng thời tích hợp cơ chế tiết kiệm năng lượng bằng cách chỉ kích hoạt khi có chuyển động. Kết quả thực nghiệm cho thấy hệ thống hoạt động ổn định trong nhiều điều kiện môi trường, có tốc độ xử lý hợp lý và dễ triển khai thực tế trong các mô hình lớp học, doanh nghiệp hoặc sự kiện cần kiểm soát truy cập.
+  }
+  \clearpage % Finish the summary page
+}
+
+\begin{document}
+\pagenumbering{roman}
+\maketitle
+\setcounter{page}{2}
+\acknowledgment % This will display the Acknowledgment page
+\commitment % This will display the Commitment page
+\declaration
+\clearpage
+
+% The Assigned Tasks page
+{\normalfont\fontsize{13}{15}\selectfont
+ % Your acknowledgment text goes here...
+\taskassign.
+}
+\clearpage
+
+% Graduation Thesis weekly schedule page
+\begin{multicols}{2}
+%\setlength{\columnsep}{-2cm}
+    \begin{flushleft}
+        \centering
+        {\normalfont\fontsize{10.5}{10.5}\selectfont\MakeUppercase
+        {\institutionname}\\ % Advisor signature label
+        %\vspace{2cm} % Space for the signature
+        \MakeUppercase{\textbf{\facultyname}} \\ % Advisor Name
+        -----------}
+    \end{flushleft}
+    
+    \begin{flushright}
+    \centering
+    {\normalfont\fontsize{10.5}{10.5}\selectfont
+        \nationalemblem}
+    \end{flushright}
+\end{multicols}
+\vspace{1cm}
+\begin{center}
+    {\bfseries\fontsize{16}{16}\selectfont \MakeUppercase{\scheduleplan} \par} % Title in bold Times New Roman, size 16
+    \end{center}
+    \vspace{0.1cm}  
+    {\normalfont\fontsize{13}{15}\selectfont
+   \studentinfo} 
+   \begin{center}
+   \begin{longtable}[c]{|p{4cm}|p{4cm}|p{4cm}|p{2.5cm}|}
+   	\hline
+	\multirow{2}{*}{\textbf{\weekordate}} & \multicolumn{2}{|c|}{\textbf{\workload}} & \multirow{2}{*}{\textbf{\parbox{2.5cm}\advisorsign}} \tabularnewline   	\cline{2-3}
+   	 & \textbf{\completework} & \textbf{\tobedone} &  \\ % Table header
+      	\hline
+      	{} & {} & {} & {}\\ % Repeat header for each page
+      	\hline
+      	{} & {} & {} & {}\\
+      	\hline
+      	{} & {} & {} & {}\\
+      	\hline
+      	{} & {} & {} & {}\\
+      	\hline
+      	{} & {} & {} & {}\\
+      	\hline
+      	{} & {} & {} & {}\\
+       	\hline
+      	{} & {} & {} & {}\\
+       	\hline
+      	\multirow{2}{*}{\parbox{4cm}\progresseval} & \multicolumn{3}{|l|}{\completepercent}  \tabularnewline
+	 & \multicolumn{3}{|r|}{\middecision}  \tabularnewline
+      	\hline
+      	{} & {} & {} & {}\\
+      	\hline
+      	{} & {} & {} & {}\\
+      	\hline
+      	{} & {} & {} & {}\\
+      	\hline
+      	{} & {} & {} & {}\\
+      	\hline
+      	{} & {} & {} & {}\\
+       	\hline
+      	{} & {} & {} & {}\\
+       	\hline
+       	\multirow{2}{*}{\parbox{4cm}\submitthesis} & \multicolumn{3}{|l|}{\completioneval}  \tabularnewline
+	 & \multicolumn{3}{|r|}{\finaldecision}  \tabularnewline
+       	\hline
+      \end{longtable}
+   \end{center}
+\clearpage
+
+\summary
+\tableofcontents
+\clearpage
+
+\listoffigures
+\clearpage
+
+\listoftables
+\clearpage
+
+% List of abbreviations
+\begin{center}
+    {\bfseries\fontsize{16}{16}\selectfont \MakeUppercase{\abbreviationtitle} \par} % Title in bold Times New Roman, size 16
+  \vspace{1cm}
+   \begin{longtable}{p{3cm}p{10cm}}
+PIR      & Passive Infrared                           \\
+GPIO     & General Purpose Input/Output               \\
+USB      & Universal Serial Bus                       \\
+HDMI     & High-Definition Multimedia Interface       \\
+QR       & Quick Response                             \\
+API      & Application Programming Interface          \\
+AI		 & Artificial Intelligence					  \\
+FPS		 & Frames per second 						  \\
+MTCNN    & Multi-task Cascaded Convolutional Networks \\
+OpenCV 	 & Open Source Computer Vision Library		  \\
+QR       & Quick Response code						  \\
+VGG 	 & Visual Geometry Group					  \\ 
+IoT 	 & Internet of Things						  \\
+SMTP 	 & Simple Mail Transfer Protocol 			  \\
+HTTP 	 & Hypertext Transfer Protocol				  \\
+REST	 & Representational State Transfer			  \\
+API		 & Application Programming Interface 		  \\
+CNN 	 & Convolutional Neural Network				  \\
+GPIO     & General Purpose Input/Output				  \\
+JSON     & JavaScript Object Notation				  \\
+GUI      & Graphical User Interface 				  \\
+I2S 	 & Inter-IC Sound							  \\
+TTS 	 & Text-to-Speech 							  \\
+PCB		 & Printed Circuit Board					  \\
+RAM 	 & Random Access Memory  					  \\
+CPU 	 & Central Processing Unit 					  \\
+TPU      & Tensor Processing Unit 					  \\
+LCD      & Liquid Crystal Display					  \\
+DAC      & Digital-to-Analog					  	  \\
+CASIA	 & Chinese Academy of Sciences Institute of Automation \\
+FASD	 & Face Anti-Spoofing Dataset 				  \\
+I2C		 & Inter-Integrated Circuit 				  \\
+SPI		 & Serial Peripheral Interface				  \\
+UART	 & Universal Asynchronous Receiver/Transmitter\\
+PWM		 & Pulse Width Modulation 				      \\
+CSI-2	 & Camera Serial Interface 2 				  \\
+gTTS	 & Google Text-to-Speech 				      \\
+\end{longtable} 
+  \end{center}
+\clearpage
+
+% Header customization
+\fancyhf{} % Clear default header and footer settings
+
+% Customizing headers for chapters
+%\setlength{\headsep}{2.5cm}
+\fancypagestyle{fancy}{%
+\fancyhead[C]{
+\rule[-0ex]{0pt}{0ex}
+\begin{center}
+    {\bfseries\fontsize{11}{13}\selectfont \MakeUppercase{{\thesistypeText}} \\[0cm]}
+    {\bfseries\fontsize{11}{13}\selectfont {{\pageprefix} {\thepage}}}
+  \end{center}
+} % Left header shows chapter title
+%\fancyhead[R]{\thepage} % Right header shows page number
+\fancyfoot[L]{\textbf{\thesistitleText}} % Clear footer
+\renewcommand{\footrulewidth}{0.5pt} % Width of the horizontal rule
+}
+\pagestyle{fancy} % Use fancy page style for the whole document
+\renewcommand{\headruleskip}{-5mm}
+
+\fancypagestyle{appendixstyle}{%
+  \fancyhf{} % Clear header and footer fields
+  \fancyhead[C]{
+  \begin{center}
+    {\bfseries\fontsize{11}{13}\selectfont \MakeUppercase{\appendixheader} \\[0.0cm]}
+    {\bfseries\fontsize{11}{13}\selectfont {{\pageprefix} {\thepage}}}
+  \end{center}
+}
+  \fancyfoot[L]{\textbf{\thesistitleText}}
+  \renewcommand{\footrulewidth}{0.5pt} % Width of the horizontal rule
+}
+
+\clearpage
+\pagenumbering{arabic}
+\chapter{\chapteronetitle}
+\thispagestyle{fancy} % Use this command for all chapters
+Trong thời đại chuyển đổi số và trí tuệ nhân tạo phát triển nhanh chóng, các ứng dụng nhận diện gương mặt đang ngày càng phổ biến trong nhiều lĩnh vực như an ninh, giám sát, điểm danh nhân sự và điều khiển truy cập. Công nghệ nhận diện gương mặt không chỉ giúp tự động hóa quy trình kiểm tra danh tính mà còn nâng cao độ chính xác, tiết kiệm chi phí và thời gian. Bên cạnh đó, mã QR cũng được sử dụng rộng rãi để mã hóa thông tin người dùng trong các ứng dụng truy cập, vé điện tử và xác thực danh tính nhanh chóng.
+
+Tuy nhiên, các hệ thống hiện tại thường phụ thuộc vào máy chủ lớn, tiêu tốn tài nguyên hoặc khó triển khai trên diện rộng. Xuất phát từ thực tiễn đó, đề tài hướng đến xây dựng một hệ thống điểm danh thông minh sử dụng nhận diện gương mặt kết hợp quét mã QR, hoạt động hoàn toàn trên nền tảng nhúng Raspberry Pi, với chi phí thấp, tính linh hoạt cao và khả năng ứng dụng thực tế rõ rệt trong trường học, doanh nghiệp hoặc các sự kiện cần quản lý người tham dự một cách tự động, hiện đại, hiểu quả mà vẫn giữ tính bảo mật cao cho sự kiện.
+ 
+Đề tài Hệ thống điểm danh tự động sử dụng nhận diện gương mặt và mã QR trên Raspberry Pi 5 được phát triển nhằm cung cấp một giải pháp hiện đại, tích hợp công nghệ nhận diện gương mặt dựa trên mô hình FaceNet và xử lý mã QR, với nền tảng phần cứng là Raspberry Pi 5. Thiết bị tự động ghi nhận thông tin điểm danh vào Google Sheet và hiển thị trên trang web của hệ thống, hỗ trợ quản lý hiệu quả và minh bạch. Giải pháp này tự động hóa quy trình điểm danh, đồng thời cải thiện hiệu suất năng lượng nhờ cảm biến chuyển động và đảm bảo tính di động với nguồn pin tích hợp. 
+\section{Lý do chọn đề tài}
+Sự phát triển của công nghệ học sâu và xử lý hình ảnh đã mở ra cơ hội cải tiến các hệ thống quản lý danh tính. Tuy nhiên, các phương pháp điểm danh truyền thống vẫn tồn tại nhiều hạn chế. Ghi chép thủ công mất nhiều thời gian, dễ xảy ra sai sót, và khó quản lý dữ liệu khi số lượng người tham gia lớn. Thẻ từ hoặc RFID có nguy cơ bị mất, sao chép, gây rủi ro bảo mật. Nhận diện vân tay phụ thuộc vào chất lượng cảm biến và điều kiện môi trường, không hiệu quả trong các trường hợp tay ướt hoặc bẩn. Những hạn chế này đòi hỏi một giải pháp điểm danh tự động, tận dụng công nghệ tiên tiến để nâng cao hiệu quả và bảo mật.
+
+Với công nghệ nhận diện gương mặt, dựa trên các đặc trưng sinh trắc học độc nhất, mang lại độ chính xác cao và không yêu cầu tiếp xúc vật lý, phù hợp trong bối cảnh cần hạn chế tiếp xúc do các vấn đề y tế. Mã QR, với chi phí thấp và khả năng lưu trữ thông tin an toàn, là lựa chọn lý tưởng cho các đối tượng không có trong cơ sở dữ liệu gương mặt, như khách mời tại sự kiện.
+
+\section{Yêu cầu của đề tài và các tiêu chí kỹ thuật của sản phẩm}
+\begin{table}[H]
+	\centering
+		\caption{Yêu cầu của đề tài}
+		\begin{tabular}{|>{\centering\arraybackslash}m{4cm}|m{9cm}|}
+			\hline
+			\textbf{Yêu cầu} & \multicolumn{1}{c|}{\textbf{Mô tả}} \\ \hline
+		Nhận diện khuôn mặt & Dùng mô hình FaceNet nhận diện nhân viên qua camera thời gian thực. \\ \hline
+		Chống giả mạo & Kết hợp MiniFASNetV2 để phân biệt mặt thật và hình ảnh/vi-deo giả. \\ \hline
+		Điểm danh bằng QR & Khách mời điểm danh qua mã QR, không cần huấn luyện. \\ \hline
+		Xử lý ảnh & Camera truyền ảnh đến Raspberry Pi để xử lý nhanh, ổn định. \\ \hline
+		Lưu dữ liệu & Ghi kết quả điểm danh lên Google Sheet. \\ \hline
+		Phản hồi âm thanh & Phát âm xác nhận qua module MAX98357 (I2S DAC). \\ \hline
+		Giao diện web & Flask web: tạo QR, xem danh sách, thêm dữ liệu khuôn mặt. \\ \hline
+		Tự hoạt động & Hệ thống chạy độc lập trên Raspberry Pi 5. \\ \hline
+		Giao diện desktop & Sử dụng Tkinter để hiển thị cửa sổ chức năng. \\ \hline
+		Kích hoạt cảm biến & Dùng PIR phát hiện chuyển động để khởi động nhận diện. \\ \hline
+		\end{tabular}
+	\label{tab:example}
+\end{table}
+Mục tiêu của đề tài là phát triển một hệ thống điểm danh thông minh hoạt động trên nền tảng nhúng Raspberry Pi 5, ứng dụng công nghệ nhận diện gương mặt kết hợp chống giả mạo và mã QR, hướng đến tính chính xác, bảo mật, linh hoạt và khả năng triển khai thực tế dễ dàng. Dựa trên các mục tiêu đó, các yêu cầu hệ thống được xác định trong Bảng 1.1, tập trung vào trình bày các tiêu chí kỹ thuật của hệ thống. Các yêu cầu này đảm bảo thiết bị đáp ứng đầy đủ các yêu cầu về hiệu suất, bảo mật, và khả năng ứng dụng.
+\section{Ý tưởng và phương pháp thực hiện}
+Ý tưởng cốt lõi của hệ thống là phát hiện và nhận diện gương mặt bằng cách kết hợp ba mô hình: MTCNN để phát hiện gương mặt, FaceNet 512 để mã hóa đặc trưng gương mặt và MiniFASNetV2 để chống giả mạo. Giao diện phần mềm được chia làm hai phần: giao diện người dùng Tkinter và giao diện điều khiển web backend sử dụng Flask kết hợp Ngrok để truy cập từ xa. Dữ liệu người dùng và hình ảnh được lưu trữ cục bộ trên thiết bị, đồng thời đồng bộ với Google Sheets để truy xuất từ bất kỳ đâu. Mỗi lần nhận diện thành công, thông tin và ảnh chụp được cập nhật tức thời. Hệ thống cũng sử dụng cảm biến PIR để tiết kiệm tài nguyên bằng cách chỉ kích hoạt khi có người tiến đến gần. Phần mềm được tối ưu để chạy tốt trên Raspberry Pi 5, đảm bảo hiệu năng xử lý và khả năng mở rộng.
+\section{Ý nghĩa khoa học và thực tiễn}
+Giải pháp điểm danh tự động góp phần thúc đẩy nghiên cứu và ứng dụng công nghệ học sâu, đặc biệt là mô hình FaceNet, trong nhận diện gương mặt, kết hợp kỹ thuật chống giả mạo để tăng cường bảo mật. Việc sử dụng Raspberry Pi 5 để tích hợp xử lý hình ảnh, mã QR, và Google Sheets API mở ra khả năng ứng dụng cho các thiết bị thông minh chi phí thấp, ví dụ như hệ thống giám sát hoặc kiểm soát truy cập trong trường học. Kết quả nghiên cứu cung cấp cơ sở lý thuyết và thực nghiệm cho các hệ thống định danh thời gian thực, đồng thời nâng cao hiểu biết về hiệu suất thuật toán học máy trên phần cứng nhúng. 
+
+Về mặt thực tiễn, hệ thống giảm thiểu thời gian và công sức so với phương pháp thủ công, phù hợp cho các tổ chức có ngân sách hạn chế như trường học hoặc doanh nghiệp nhỏ. Ứng dụng bao gồm điểm danh học sinh, chấm công nhân viên, và quản lý khách mời tại sự kiện, mang lại tính chuyên nghiệp và bảo mật. Cảm biến PIR cải thiện hiệu quả năng lượng, nguồn pin cho phép triển khai ở khu vực không có điện lưới. Dữ liệu được lưu trữ trên Google Sheet và hiển thị qua trang web, tăng cường khả năng quản lý từ xa và đảm bảo minh bạch.
+\section{Giới hạn của đề tài}
+Đề tài vẫn tồn tại một số giới hạn như là hệ thống chỉ hoạt động hiệu quả trong điều kiện ánh sáng đủ tốt để có thể nhận diện được gương mặt và mã QR, cần chọn vị trí lắp đặt webcam hợp lý trước khi khởi động hệ thống. Tốc độ nhận diện gương mặt có thể chậm (3-5 giây) do giới hạn phần cứng Raspberry Pi 5. 
+
+Ngoài ra khi phải xử lý nhiều gương mặt cùng lúc, độ trễ xử lý sẽ có thể tăng lên, ảnh hưởng đến hiệu quả của việc nhận diện. Phạm vi phát hiện của cảm biến PIR giới hạn ở 7 mét, không phù hợp với không gian lớn. Cần kết nối mạng ổn định để đồng bộ dữ liệu lên Google Sheet để phục vụ cho việc điểm danh. Dung lượng thẻ nhớ có thể hạn chế lưu trữ dữ liệu dài hạn. Ngoài ra, thời lượng hoạt động của pin phụ thuộc vào dung lượng, yêu cầu sạc định kỳ khi không có Adapter.
+\chapter{Lý thuyết liên quan}
+\thispagestyle{fancy}
+Chương này trình bày các nền tảng lý thuyết và công nghệ được sử dụng trong hệ thống điểm danh gương mặt, bao gồm các thuật toán học sâu như MTCNN cho phát hiện gương mặt, FaceNet cho nhận diện gương mặt, và MiniFASNetV2 cho chống giả mạo. Ngoài ra, các công nghệ đồng bộ đám mây với Google Sheets API, và backend với Flask cũng được trình bày.
+\section{Giới thiệu về mạng CNN và ứng dụng trong nhận dạng gương mặt}
+CNN, hay mạng nơ-ron tích chập là mạng có thể được xem là một biến thể đặc biệt của mạng nơ-ron truyền thống, được thiết kế để xử lý tốt dữ liệu có cấu trúc không gian như hình ảnh hoặc vi-deo. Trong lĩnh vực thị giác máy tính, CNN được sử dụng rộng rãi trong các ứng dụng như phân loại hình ảnh, phát hiện đối tượng, và nhận dạng gương mặt. 
+
+Nhận dạng gương mặt, một bài toán quan trọng trong thị giác máy tính, nhằm mục tiêu giúp máy tính xác định danh tính của một cá nhân dựa trên hình ảnh hoặc vi-deo, tương tự như khả năng nhận diện của con người. CNN đóng vai trò cốt lõi trong bài toán này nhờ khả năng tự động học các đặc trưng không gian từ dữ liệu đầu vào, từ đó cải thiện độ chính xác và hiệu quả.
+\subsection{Cấu trúc và nguyên lý hoạt động của CNN}
+Một mạng CNN điển hình được xây dựng từ nhiều lớp liên tiếp hình 2.1, trong đó mỗi lớp đảm nhận một vai trò nhất định trong việc trích xuất và xử lý đặc trưng từ dữ liệu đầu vào, tạo thành một chuỗi các bước biến đổi dần dần từ thông tin thô sang các đặc trưng trừu tượng phục vụ cho nhiệm vụ phân loại hoặc nhận dạng.
+\begin{figure}[H]
+	\begin{center}
+		\includegraphics[scale=0.3]{cnn.png}
+		\caption{Cấu trúc mạng CNN} \label{fi:2-1} (Nguồn: \citet{datacampCNN})
+	\end{center}
+\end{figure}
+Lớp đầu tiên và cốt lõi nhất là lớp tích chập, nơi các bộ lọc (kernels) có kích thước nhỏ, chẳng hạn 3x3 hoặc 5x5, quét qua toàn bộ ảnh đầu vào và thực hiện phép nhân chập để phát hiện các đặc trưng cục bộ như cạnh, góc hoặc hoa văn. Trong quá trình này, tham số stride quyết định mức dịch chuyển của bộ lọc trên ảnh, trong khi padding được thêm xung quanh biên ảnh nhằm bảo toàn thông tin ở rìa và giúp duy trì kích thước đầu ra phù hợp. Kết quả của mỗi phép tích chập là một bản đồ đặc trưng (feature map) phản ánh sự xuất hiện của các đặc trưng cụ thể tại từng vị trí trong ảnh.
+
+Sau khi qua lớp tích chập, đầu ra thường được đưa qua hàm kích hoạt phi tuyến ReLU, được định nghĩa bởi công thức $ReLU(x)=\max(0,x)$. Hàm này không chỉ giúp loại bỏ các giá trị âm, giữ lại các giá trị dương mà còn giải quyết phần nào vấn đề vanishing gradient\footnote{Vanishing gradient là tình trạng gradient lan truyền ngược bị thu nhỏ quá mức, khiến các lớp đầu không học được, làm mạng nơ-ron sâu rất khó huấn luyện hiệu quả trong thực tế.} thường gặp trong các mạng sâu, từ đó cải thiện khả năng hội tụ khi huấn luyện. 
+
+Tiếp đến, lớp pooling được sử dụng để giảm kích thước không gian của các bản đồ đặc trưng, qua đó làm giảm số lượng tham số và khối lượng tính toán, đồng thời tăng khả năng bất biến đối với các dịch chuyển hoặc biến dạng nhỏ của ảnh. Hai dạng pooling phổ biến là Max Pooling, giữ lại giá trị lớn nhất trong một vùng, giúp nhấn mạnh các đặc trưng nổi bật, và Average Pooling, tính giá trị trung bình để làm mượt dữ liệu và giảm nhiễu.
+
+Khi các đặc trưng đã được trích xuất qua nhiều tầng tích chập và pooling, dữ liệu sẽ được làm phẳng (flattened) và đưa vào các lớp kết nối đầy đủ, nơi mỗi nơ-ron kết nối với tất cả các nơ-ron ở lớp trước. Tại đây, mạng học cách kết hợp các đặc trưng đã trích xuất để thực hiện các nhiệm vụ như phân loại hoặc dự đoán. 
+
+Thông thường, lớp cuối cùng sử dụng hàm kích hoạt softmax để tạo ra phân bố xác suất trên các lớp, ví dụ mỗi lớp tương ứng với một danh tính gương mặt trong cơ sở dữ liệu. Nhờ cơ chế chia sẻ tham số (cùng một bộ lọc được áp dụng trên toàn bộ ảnh) và khả năng học đặc trưng phân cấp, CNN không chỉ giảm số lượng tham số cần học mà còn đạt hiệu quả cao về tính toán và khả năng tổng quát, đặc biệt hữu ích khi dữ liệu huấn luyện có giới hạn.
+\subsection{Ứng dụng CNN trong nhận dạng gương mặt}
+Trong các hệ thống nhận dạng gương mặt hiện đại, CNN đóng vai trò quan trọng ở nhiều giai đoạn của chuỗi xử lý. Đầu tiên, CNN được sử dụng trong bước phát hiện gương mặt, nơi các mô hình như MTCNN triển khai các mạng CNN đa tầng để xác định chính xác vị trí và căn chỉnh gương mặt trong ảnh hoặc vi-deo, kể cả khi gương mặt bị xoay, nghiêng hoặc xuất hiện trong điều kiện ánh sáng phức tạp. Sau đó, trong bước trích xuất đặc trưng, các mạng như FaceNet sử dụng kiến trúc CNN sâu để ánh xạ mỗi gương mặt thành một vector trong không gian nhiều chiều, sao cho khoảng cách Euclid giữa các vector phản ánh mức độ tương đồng về danh tính. 
+
+Những vector này sau đó được dùng cho bước nhận diện hoặc xác thực, thông qua các thuật toán so khớp hoặc phân loại, giúp xác định danh tính người dùng. Ngoài ra, các mạng CNN nhỏ gọn cũng được sử dụng trong MiniFASNetV2 để kiểm tra chống giả mạo, phát hiện các trường hợp sử dụng ảnh in, vi-deo phát lại hoặc mặt nạ nhằm đảm bảo tính an toàn của hệ thống.
+
+Nhờ khả năng học đặc trưng sâu, bất biến với các biến đổi về dịch chuyển, xoay hoặc tỷ lệ, cùng hiệu quả về tính toán, CNN đã trở thành nền tảng của phần lớn các hệ thống nhận dạng gương mặt hiện nay, giúp cải thiện đáng kể độ chính xác và độ tin cậy trong nhiều điều kiện thực tế.
+\section{Mô hình MTCNN cho phát hiện gương mặt}
+MTCNN (Multi-task Cascaded Convolutional Networks) là một kiến trúc học sâu được thiết kế chuyên biệt cho bài toán phát hiện và căn chỉnh gương mặt. Thuật toán này nổi bật nhờ khả năng đạt được độ chính xác cao và tốc độ xử lý nhanh, dựa trên một kiến trúc xếp tầng thông minh và cơ chế học đa tác vụ. 
+
+Nhờ cấu trúc tầng bậc, MTCNN nhanh, chính xác, vượt trội so với các phương pháp truyền thống. Mô hình phát hiện này được thiết kế để đạt độ chính xác cao trong các điều kiện ánh sáng, góc quay, và biểu cảm gương mặt khác nhau, phù hợp cho các ứng dụng thời gian thực như hệ thống điểm danh.
+\subsection{Nguyên lý hoạt động}
+\begin{figure}[H]
+	\begin{center}
+		\includegraphics[scale=0.8]{mtcnn1.png}
+		\caption{Kiến trúc xếp tầng 3 bậc} \label{fi:2-2} (Nguồn: \citet{zhang2016})
+	\end{center}
+\end{figure}
+MTCNN hoạt động theo một quy trình xếp tầng ở hình 2.2 gồm ba giai đoạn, mỗi giai đoạn sử dụng một mạng nơ-ron để tinh chỉnh kết quả từ giai đoạn trước, đảm bảo phát hiện và căn chỉnh gương mặt chính xác trong các điều kiện khó khăn. Quy trình tổng quát bao gồm ba giai đoạn chính:
+\begin{itemize}
+	\item \textbf{Giai đoạn 1 - P-Net (Proposal Network)}: Giai đoạn này tạo ra các vùng đề xuất (candidate windows) có khả năng chứa gương mặt. Để phát hiện gương mặt ở nhiều kích thước khác nhau, hình ảnh đầu vào được chia tỷ lệ thành nhiều phiên bản, tạo thành một \textit{image pyramid}\footnote{Image pyramid (Kim tự tháp ảnh) là một chuỗi các hình ảnh có cùng nội dung nhưng ở các độ phân giải khác nhau, được tạo ra bằng cách thay đổi kích thước ảnh gốc nhiều lần.}. P-Net, một mạng tích chập toàn phần (fully convolutional network), quét nhanh từng phiên bản hình ảnh bằng cửa sổ trượt (sliding window), tạo ra các khung gương mặt sơ bộ cùng điểm số xác suất gương mặt. Sau đó, các khung này được tinh chỉnh bằng hồi quy khung gương mặt, và \textit{Non-Maximum Suppression} (NMS) được áp dụng để loại bỏ các khung trùng lặp, giữ lại các khung có độ tin cậy cao. NMS sử dụng \textit{Intersection over Union} (IoU) để đo mức độ chồng lấn giữa các khung, loại bỏ các khung có IoU vượt ngưỡng cho phép.
+	\item \textbf{Giai đoạn 2 - R-Net (Refine Network)}: Giai đoạn này nhận các vùng đề xuất từ P-Net và tinh chỉnh chúng để loại bỏ các vùng không phải gương mặt (false positives). Các vùng đề xuất được cắt từ hình ảnh gốc, thay đổi kích thước thành $ 24 \times 24 $, và đưa vào R-Net, một mạng tích chập sâu hơn P-Net. R-Net thực hiện phân loại gương mặt và hồi quy khung gương mặt, cải thiện tọa độ khung gương mặt và xác suất gương mặt. Một lần nữa, NMS được áp dụng với ngưỡng nghiêm ngặt hơn để lọc các khung trùng lặp, đảm bảo chỉ giữ lại các khung có độ chính xác cao.
+	\item \textbf{Giai đoạn 3 - O-Net (Output Network)}: Giai đoạn cuối cùng cung cấp kết quả chính xác nhất, bao gồm khung gương mặt, năm điểm mốc (mắt trái, mắt phải, mũi, hai khóe miệng), và xác suất gương mặt. Các vùng tinh chỉnh từ R-Net được cắt và thay đổi kích thước thành $ 48 \times 48 $, sau đó đưa vào O-Net, mạng sâu nhất trong MTCNN. O-Net thực hiện cả ba nhiệm vụ: phân loại gương mặt, hồi quy khung gương mặt, và hồi quy điểm mốc. NMS được áp dụng lần cuối với ngưỡng nghiêm ngặt nhất, sử dụng cả thông tin khung gương mặt và điểm mốc để loại bỏ các khung trùng lặp, đảm bảo kết quả tối ưu.
+\end{itemize}
+
+Chi tiết về cấu trúc 3 mạng của MTCNN được biểu diễn bởi hình 2.3.
+\begin{figure}[H]
+	\begin{center}
+		\includegraphics[scale=0.4]{mtcnn2.png}
+		\caption{Cấu trúc của 3 mạng MTCNN} \label{fi:2-3} (Nguồn: \citet{zhang2016})
+	\end{center}
+\end{figure}
+
+\textbf{Thuật ngữ hồi quy}: Trong MTCNN, \textit{hồi quy} (regression) là kỹ thuật học máy để dự đoán các giá trị số liên tục, như tọa độ khung gương mặt ($   x, y, w, h   $) hoặc tọa độ điểm mốc ($   x_1, y_1, \ldots, x_5, y_5   $). Hồi quy sử dụng hàm mất mát để giảm thiểu sai số giữa giá trị dự đoán và thực tế, đảm bảo kết quả chính xác.
+
+\textbf{NMS và IoU}: NMS là một kỹ thuật quan trọng để lọc các khung gương mặt trùng lặp. IoU đo mức độ chồng lấn giữa hai khung gương mặt, được tính bằng tỷ số giữa diện tích giao nhau và diện tích hợp của hai khung. Các khung có IoU vượt ngưỡng và xác suất thấp hơn sẽ bị loại bỏ, giữ lại khung có xác suất cao nhất.
+
+\textbf{Khai thác mẫu khó trực tuyến}: Trong nhiệm vụ phân loại gương mặt, MTCNN sử dụng chiến lược \textit{online hard sample mining}. Trong mỗi mini-batch, các mẫu được sắp xếp theo giá trị hàm mất mát, và chỉ 70\% mẫu có mất mát cao nhất (hard samples) được sử dụng để tính gradient trong lan truyền ngược (backward propagation). Điều này giúp mạng tập trung vào các mẫu khó, tăng cường khả năng phân biệt mà không cần chọn mẫu thủ công.
+
+Mỗi giai đoạn thực hiện ba nhiệm vụ chính:
+\begin{enumerate}
+	\item \textbf{Phân loại gương mặt} (face/non-face classification): Xác định xem vùng đề xuất có chứa gương mặt hay không.
+	\item \textbf{Hồi quy khung gương mặt} (bounding box regression): Tinh chỉnh tọa độ khung gương mặt ($x, y, w, h$).
+	\item \textbf{Hồi quy điểm mốc} (landmark regression): Dự đoán tọa độ của năm điểm mốc trên gương mặt (chỉ thực hiện ở O-Net).
+\end{enumerate}
+\subsection{Hàm mất mát tổng hợp của mô hình MTCNN}
+MTCNN được huấn luyện bằng cách tối ưu hóa một hàm mất mát tổng hợp, kết hợp ba nhiệm vụ: phân loại gương mặt, hồi quy khung gương mặt và hồi quy điểm mốc. Các công thức được lấy trực tiếp từ nguồn \citet{zhang2016} và trình bày như sau:
+\begin{enumerate}
+\item Nhiệm vụ phân loại gương mặt xác định xem một vùng đề xuất có chứa gương mặt hay không, sử dụng \textbf{hàm mất mát cross-entropy} cho bài toán phân loại nhị phân:
+	\begin{equation}
+	L_i^{\text{det}} = -\left( y_i^{\text{det}} \log(p_i) + (1 - y_i^{\text{det}}) \log(1 - p_i) \right)
+	\label{eq:det_loss}
+	\end{equation}
+	Trong đó:
+	\begin{itemize}
+		\item $ p_i $: Xác suất dự đoán rằng mẫu $ i $ là gương mặt, được tính qua hàm \textit{sigmoid}\eqref{eq:sigmoid} :
+		\begin{equation}
+			p_i = \sigma(z_i) = \frac{1}{1 + e^{-z_i}}
+			\label{eq:sigmoid}
+		\end{equation}
+		với $ z_i $ là đầu ra tuyến tính của mạng trước khi áp dụng sigmoid.
+		\item $ y_i^{\text{det}} \in \{0, 1\} $: Nhãn thực tế, bằng 1 nếu mẫu là gương mặt, 0 nếu không.
+	\end{itemize}
+	Hàm mất mát \eqref{eq:det_loss} đo lường sai số giữa xác suất dự đoán và nhãn thực tế, được sử dụng trong cả ba mạng P-Net, R-Net, và O-Net.
+\item Nhiệm vụ hồi quy khung gương mặt tinh chỉnh tọa độ khung gương mặt ($ x, y, w, h $) bằng cách giảm thiểu sai số \textit{Euclidean} (bình phương chuẩn L2):
+	\begin{equation}
+		L_i^{\text{box}} = \left\| \hat{y}_i^{\text{box}} - y_i^{\text{box}} \right\|_2^2
+		\label{eq:box_loss}
+	\end{equation}
+	Trong đó:
+	\begin{itemize}
+		\item $ \hat{y}_i^{\text{box}} = (\hat{x}_i, \hat{y}_i, \hat{w}_i, \hat{h}_i) $: Tọa độ khung gương mặt dự đoán, bao gồm tọa độ góc trên bên trái ($ \hat{x}_i, \hat{y}_i $), chiều rộng ($ \hat{w}_i $), và chiều cao ($ \hat{h}_i $).
+		\item $ y_i^{\text{box}} = (x_i, y_i, w_i, h_i) $: Tọa độ thực tế của khung gương mặt.
+		\item $ \left\| \cdot \right\|_2^2 $: Bình phương chuẩn L2, tính tổng bình phương sai số giữa các tọa độ dự đoán và thực tế.
+	\end{itemize}
+	Hàm mất mát \eqref{eq:box_loss} được áp dụng cho các mẫu được gắn nhãn là gương mặt (positives hoặc part faces) trong P-Net, R-Net, và O-Net.
+\item Nhiệm vụ hồi quy điểm mốc dự đoán tọa độ của năm điểm mốc trên gương mặt (mắt trái, mắt phải, mũi, hai khóe miệng), cũng sử dụng sai số Euclidean:
+	\begin{equation}
+		L_i^{\text{landmark}} = \left\| \hat{y}_i^{\text{landmark}} - y_i^{\text{landmark}} \right\|_2^2
+		\label{eq:landmark_loss}
+	\end{equation}
+	Trong đó:
+	\begin{itemize}
+		\item $ \hat{y}_i^{\text{landmark}} = (\hat{x}_{i1}, \hat{y}_{i1}, \ldots, \hat{x}_{i5}, \hat{y}_{i5}) $: Tọa độ dự đoán của năm điểm mốc.
+		\item $ y_i^{\text{landmark}} = (x_{i1}, y_{i1}, \ldots, x_{i5}, y_{i5}) $: Tọa độ thực tế của năm điểm mốc.
+	\end{itemize}
+	Hàm mất mát \eqref{eq:landmark_loss}y chỉ được sử dụng trong O-Net, với các mẫu có nhãn điểm mốc (landmark faces).
+	
+\end{enumerate}
+Tổng hàm mất mát của MTCNN là tổ hợp tuyến tính của ba hàm mất mát trên, với các trọng số điều chỉnh và chỉ số nhị phân để áp dụng cho các mẫu phù hợp:
+\begin{equation}
+L = \sum_{i=1}^N \sum_{j \in \{\text{det}, \text{box}, \text{landmark}\}} \alpha_j \mathrm{\beta}_{j}^{i} L_i^j
+\label{eq:total_loss}
+\end{equation}
+Trong đó:
+\begin{itemize}
+	\item $ N $: Số lượng mẫu huấn luyện.
+	\item $ j \in \{\text{det}, \text{box}, \text{landmark}\} $: Các nhiệm vụ tương ứng với phân loại gương mặt, hồi quy khung gương mặt, và hồi quy điểm mốc.
+	\item $ \alpha_j $: Trọng số điều chỉnh tầm quan trọng của từng nhiệm vụ, được thiết lập như sau:
+	\begin{itemize}
+		\item P-Net và R-Net: $ \alpha_{\text{det}} = 1.0, \alpha_{\text{box}} = 0.5, \alpha_{\text{landmark}} = 0.5 $.
+		\item O-Net: $ \alpha_{\text{det}} = 1.0, \alpha_{\text{box}} = 0.5, \alpha_{\text{landmark}} = 1.0 $, tăng trọng số cho điểm mốc để cải thiện độ chính xác.
+	\end{itemize}
+	\item $ \mathrm{\beta}_{j}^{i} $: Chỉ số nhị phân, bằng 1 nếu mẫu $ i $ được sử dụng cho nhiệm vụ $ j $, 0 nếu không. Ví dụ:
+	\begin{itemize}
+		\item Mẫu negative: Chỉ dùng cho $ L_i^{\text{det}} $.
+		\item Mẫu positive hoặc part face: Dùng cho $ L_i^{\text{det}} $ và $ L_i^{\text{box}} $.
+		\item Mẫu landmark face: Dùng cho cả $ L_i^{\text{det}}, L_i^{\text{box}}, L_i^{\text{landmark}} $.
+	\end{itemize}
+	\item $ L_i^j $: Hàm mất mát tương ứng với nhiệm vụ $ j $ cho mẫu $ i $, được định nghĩa bởi \eqref{eq:det_loss}, \eqref{eq:box_loss}, và \eqref{eq:landmark_loss}.
+\end{itemize}
+
+\textbf{Khai thác mẫu khó trực tuyến}: Trong nhiệm vụ phân loại gương mặt, chiến lược online hard sample mining chọn 70\% mẫu có giá trị $ L_i^{\text{det}} $ cao nhất trong mỗi mini-batch để tính gradient, giúp mạng học tốt hơn từ các mẫu khó.
+
+\textbf{Ứng dụng trong huấn luyện}: Tổng hàm mất mát được tối ưu hóa bằng \textit{stochastic gradient descent} (SGD), với các trọng số $ \alpha_j $ và chỉ số $ \mathrm{\beta}_{j}^{i} $ đảm bảo rằng mỗi mẫu chỉ đóng góp vào các nhiệm vụ phù hợp, tăng hiệu quả huấn luyện.
+
+\subsection{Hiệu suất}
+Mô hình được đào tạo trên WIDER FACE (cho phát hiện gương mặt) và AFLW (cho căn chỉnh), chứa ảnh gương mặt với nhiều điều kiện ánh sáng, góc độ, và che khuất, hiệu suất của mô hình phát hiện gương mặt MTCNN đạt độ chính xác trên 95\% \citep{zhang2016}. 
+
+Bảng 2.1 là bảng số liệu so sánh độ chính xác các model phát hiện khuôn mặt được lấy cụ thể từ nguồn \citet{learnopencv}, khi so sánh với các model mạnh số điểm của MTCNN vẫn tương đối tốt, và điểm cao hơn hẳn các model nhẹ như MediaPipe.
+\begin{table}[H]
+	\centering
+	\caption{So sánh hiệu suất các model phát hiện khuôn mặt} 
+		\begin{tabular}{|l|c|}
+			\hline
+			\multicolumn{1}{|c|}{\textbf{Model}} & \multicolumn{1}{l|}{\textbf{Độ chính xác trung bình}}  \\ \hline
+			SSD                                  & 93,1\%                                                 \\ \hline
+			MTCNN                                & 91,5\%                                                 \\ \hline
+			MediaPipe                            & 74,3\%                                                 \\ \hline
+			RetinaFace Resnet50                  & 99,4\%                                                 \\ \hline
+			RetinaFace MobilenetV1               & 99,4\%                                                 \\ \hline
+			Dual Shot Face Detector              & 98,9\%                                                 \\ \hline
+			YuNet                                & 99,4\%                                                 \\ \hline
+	\end{tabular}
+		\label{tab:phathien}
+\end{table}
+\section{Mô hình FaceNet cho nhận diện gương mặt}
+FaceNet là một hệ thống nhận diện gương mặt do Google phát triển, được giới thiệu bởi Schroff và cộng sự vào năm 2015 \citep{schroff2015}. FaceNet sử dụng một mạng nơ-ron tích chập sâu để ánh xạ hình ảnh gương mặt thành một vector 512 chiều trong không gian Euclidean\footnote{Không gian Euclide (Euclidean Space) là một không gian hình học trong đó các khái niệm về khoảng cách và góc được định nghĩa. Trong không gian này, khoảng cách giữa hai vector đặc trưng của hai gương mặt sẽ tỷ lệ nghịch với mức độ tương đồng của chúng.}. Khoảng cách giữa các vector này phản ánh mức độ tương đồng giữa các gương mặt: các vector của cùng một người sẽ gần nhau, trong khi các vector của người khác sẽ cách xa nhau. Ý tưởng này cho phép nhận diện, xác minh (1:1) hoặc truy tìm (1:N) gương mặt một cách linh hoạt, mà không cần huấn luyện lại mô hình khi thêm người mới vào hệ thống.
+\subsection{Nguyên lý hoạt động}
+FaceNet 512 sử dụng kiến trúc Inception-ResNet-v1, một biến thể kết hợp giữa mô hình Inception (Google-Net) và ResNet, được tối ưu hóa để trích xuất đặc trưng hiệu quả từ hình ảnh gương mặt. Để tránh lặp lại các khái niệm cơ bản của CNN đã trình bày, phần này tập trung vào các đặc điểm cụ thể của kiến trúc:
+
+Kiến trúc Inception-ResNet-v1 sử dụng các module Inception, trong đó mỗi module kết hợp nhiều nhánh tích chập với các kích thước bộ lọc khác nhau (1x1, 3x3, 5x5) và một nhánh pooling song song. Các nhánh này được thiết kế để trích xuất đặc trưng ở nhiều quy mô (từ chi tiết nhỏ đến mẫu lớn hơn) trong cùng một tầng, giảm số lượng tham số và tăng hiệu quả tính toán. Ví dụ, một module Inception có thể bao gồm:
+\begin{itemize}
+	\item Nhánh 1x1: Giảm số kênh để tiết kiệm tính toán.
+	\item Nhánh 3x3 và 5x5: Trích xuất đặc trưng phức tạp hơn, như hình dạng mắt, mũi, hoặc miệng.
+	\item Nhánh pooling: Giảm kích thước không gian, tăng tính bất biến với dịch chuyển.
+\end{itemize}
+Kết nối residual (lấy cảm hứng từ ResNet) cho phép thêm đầu vào của một tầng vào đầu ra của tầng đó, giúp mạng học được các đặc trưng phức tạp mà không gặp vấn đề mất gradient trong các mạng sâu. Điều này đặc biệt quan trọng khi xử lý hình ảnh gương mặt với nhiều biến đổi về ánh sáng, góc quay, hoặc biểu cảm.
+
+Sau các tầng Inception-ResNet, dữ liệu được làm phẳng và truyền qua một hoặc nhiều lớp fully connected để tạo ra vector đặc trưng 512 chiều. Vector này được chuẩn hóa L2\footnote{Chuẩn hóa L2 đưa vector đặc trưng về một siêu cầu đơn vị (unit hypersphere) trong không gian 512 chiều. Điều này đảm bảo rằng các embedding chỉ khác nhau về hướng chứ không về độ lớn, giúp việc so sánh bằng khoảng cách Euclid trở nên nhất quán và chính xác hơn.} để đảm bảo rằng các embedding có thể được so sánh trực tiếp bằng chuẩn Euclidean\footnote{Chuẩn Euclid ($\|\cdot\|_2$) là một phép đo toán học được sử dụng để tính khoảng cách giữa các vector đặc trưng và chuẩn hóa L2 các embedding. Nó đóng vai trò cốt lõi trong hàm mất mát triplet loss, đảm bảo rằng các embedding của cùng một gương mặt có khoảng cách nhỏ, trong khi các embedding của các gương mặt khác nhau có khoảng cách lớn.}, phù hợp cho việc nhận dạng gương mặt.
+
+Cho một hình ảnh gương mặt đầu vào $\mathbf{x} \in \mathbb{R}^{H \times W \times C}$ (với $H$, $W$, $C$ lần lượt là chiều cao, chiều rộng và số kênh màu), FaceNet ánh xạ hình ảnh này thành một vector đặc trưng 512 chiều thông qua hàm $f(\mathbf{x})$ ở công thức \eqref{eq:facenet1}:
+
+\begin{equation}
+	\label{eq:facenet1}
+	f(\mathbf{x}): \mathbb{R}^{H \times W \times C} \to \mathbb{R}^{512}
+\end{equation}
+
+Vector đặc trưng $f(\mathbf{x})$ được chuẩn hóa L2 để có độ dài đơn vị bằng công thức \eqref{eq:facenet2}:
+
+\begin{equation}
+	\label{eq:facenet2}
+	f(\mathbf{x}) \gets \frac{f(\mathbf{x})}{\|f(\mathbf{x})\|_2}, \quad \text{với} \quad \|f(\mathbf{x})\|_2 = \sqrt{\sum_{i=1}^{512} f(\mathbf{x})_i^2}
+\end{equation}
+
+FaceNet được huấn luyện bằng hàm mất mát có tên là Triplet Loss. Mục tiêu của hàm này là sắp xếp các embedding trong không gian 512 sao cho thu nhỏ khoảng cách giữa các ảnh cùng người (anchor và positive) đồng thời đẩy xa khoảng cách giữa anchor và negative ít nhất một giá trị $\alpha$. Nhờ đó, mô hình học được các embedding có khả năng phân biệt tốt giữa các cá nhân khác nhau, kể cả trong các trường hợp khó như anh em sinh đôi hoặc các điều kiện chụp khác nhau.
+
+Cấu trúc Facenet được trình bày ở hình 2.4 FaceNet trích xuất đặc trưng từ ảnh gương mặt đã được căn chỉnh bởi MTCNN, tạo ra một vector 512 chiều (embedding). Vector này được chuẩn hóa L2 để nằm trên một siêu cầu bán kính 1, giúp so sánh khoảng cách dễ dàng.
+\begin{figure}[H]
+	\begin{center}
+		\includegraphics[scale=0.6]{facenet.png}
+		\caption{Cấu trúc mô hình Facenet} \label{fi:2-4} (Nguồn: \citet{schroff2015})
+	\end{center}
+\end{figure}
+Quá trình huấn luyện sử dụng kỹ thuật \textit{hard triplet mining}, chọn các triplet khó (nơi $d(\mathbf{x}^a, \mathbf{x}^p) \approx d(\mathbf{x}^a, \mathbf{x}^n)$) để cải thiện khả năng phân biệt. Mô hình được tối ưu hóa bằng gradient descent, thường sử dụng thuật toán như Adam hoặc SGD, để tối thiểu hóa $L_{\text{total}}$.
+
+Trong hệ thống điểm danh, vector đặc trưng $f(\mathbf{x})$  được so sánh với các vector trong cơ sở dữ liệu bằng khoảng cách Euclidean:
+\begin{equation}
+	\label{eq:facenet3}
+	d(f(\mathbf{x}), f(\mathbf{y})) = \|f(\mathbf{x}) - f(\mathbf{y})\|_2^2
+\end{equation}
+
+Trong công thức \eqref{eq:facenet3} nếu $d(f(\mathbf{x}), f(\mathbf{y}))$ nhỏ hơn một ngưỡng $\tau$, gương mặt $\mathbf{x}$ được xác định thuộc về danh tính tương ứng với $\mathbf{y}$.
+
+Quy trình hoạt động của FaceNet 512 trong hệ thống nhận diện gương mặt điểm danh bao gồm:
+\begin{itemize}
+	\item Hình ảnh gương mặt được phát hiện qua MTCNN và căn chỉnh để chuẩn hóa vị trí và tỷ lệ, thường có kích thước 160x160 pixel.
+	\item Hình ảnh được truyền qua kiến trúc Inception-ResNet-v1, qua các module Inception và kết nối residual, để tạo ra vector đặc trưng 512 chiều. Vector này được chuẩn hóa L2 để đảm bảo độ dài đơn vị.
+	\item Vector đặc trưng được so sánh với các vector trong cơ sở dữ liệu (lưu trữ bằng SQLite3) bằng khoảng cách Euclidean khi khoảng cách nhỏ hơn ngưỡng (threshold), gương mặt được xác định thuộc về danh tính tương ứng.
+	\item Vector đặc trưng được sử dụng trong hệ thống điểm danh, kết hợp với Google Sheets API để quản lý dữ liệu, Tkinter để hiển thị giao diện, và Flask để cung cấp truy cập web.
+\end{itemize}
+\subsection{Hàm mất mát Triplet Loss trong Facenet}
+FaceNet 512 được huấn luyện bằng hàm mất mát triplet loss theo nguồn \citet{schroff2015}, mô hình hoạt động trên ba mẫu dữ liệu: Anchor ($\mathbf{x}^a$), Positive ($\mathbf{x}^p$), và Negative ($\mathbf{x}^n$). Mục tiêu là đảm bảo khoảng cách giữa Anchor và Positive nhỏ hơn khoảng cách giữa Anchor và Negative ít nhất một margin $\alpha$. Khoảng cách Euclidean giữa hai embedding được định nghĩa bằng công thức \eqref{eq:facenet4} như sau:
+
+\begin{equation}
+	\label{eq:facenet4}
+	d(\mathbf{x}_i, \mathbf{x}_j) = \|f(\mathbf{x}_i) - f(\mathbf{x}_j)\|_2^2
+\end{equation}
+
+Hàm mất mát triplet loss cho một triplet $(\mathbf{x}^a, \mathbf{x}^p, \mathbf{x}^n)$ được biểu diễn như:
+
+\begin{equation}
+	\label{eq:facenet5}
+	L(\mathbf{x}^a, \mathbf{x}^p, \mathbf{x}^n) = \max\left(d(\mathbf{x}^a, \mathbf{x}^p) - d(\mathbf{x}^a, \mathbf{x}^n) + \alpha, 0\right)
+\end{equation}
+
+Trong công thức \eqref{eq:facenet5}:
+\begin{itemize}
+	\item $\mathbf{x}^a$: Hình ảnh Anchor (hình ảnh gương mặt bất kỳ của một cá nhân).
+	\item $\mathbf{x}^p$: Hình ảnh Positive (hình ảnh khác của cùng cá nhân).
+	\item $\mathbf{x}^n$: Hình ảnh Negative (hình ảnh của một cá nhân khác).
+	\item $\alpha$: Margin, thường nằm trong khoảng $0.2$ đến $0.5$, đảm bảo sự phân tách rõ ràng.
+\end{itemize}
+
+Hàm $\max(a, 0)$ đảm bảo rằng giá trị của biểu thức bên trong hàm mất mát không bao giờ nhỏ hơn 0. Biểu thức $d(\mathbf{x}^a, \mathbf{x}^p) - d(\mathbf{x}^a, \mathbf{x}^n) + \alpha$ đo lường mức độ vi phạm của điều kiện lý tưởng: khoảng cách giữa Anchor và Positive ($d(\mathbf{x}^a, \mathbf{x}^p)$) phải nhỏ hơn khoảng cách giữa Anchor và Negative ($d(\mathbf{x}^a, \mathbf{x}^n)$) ít nhất một margin $\alpha$.
+
+Nếu $d(\mathbf{x}^a, \mathbf{x}^p) - d(\mathbf{x}^a, \mathbf{x}^n) + \alpha > 0$, điều này có nghĩa là triplet vi phạm điều kiện (khoảng cách giữa Anchor và Positive không đủ nhỏ so với khoảng cách giữa Anchor và Negative). Khi đó, giá trị của hàm mất mát chính là $d(\mathbf{x}^a, \mathbf{x}^p) - d(\mathbf{x}^a, \mathbf{x}^n) + \alpha$, và mô hình sẽ được tối ưu hóa để giảm giá trị này.
+
+Nếu $d(\mathbf{x}^a, \mathbf{x}^p) - d(\mathbf{x}^a, \mathbf{x}^n) + \alpha \leq 0$, tức là triplet đã thỏa mãn điều kiện (khoảng cách giữa Anchor và Positive nhỏ hơn khoảng cách giữa Anchor và Negative ít nhất $\alpha$), thì hàm mất mát trả về giá trị 0. Điều này có nghĩa là triplet đó không đóng góp vào tổng hàm mất mát, vì nó đã đạt được mục tiêu huấn luyện.
+
+Tổng hàm mất mát trên toàn bộ tập huấn luyện với $N$ triplet được tính bằng công thức \eqref{eq:facenet6}:
+
+\begin{equation}
+	\label{eq:facenet6}
+	L_{\text{total}} = \sum_{i}^N \left(\|f(\mathbf{x}_i^a) - f(\mathbf{x}_i^p)\|_2^2 - \|f(\mathbf{x}_i^a) - f(\mathbf{x}_i^n)\|_2^2 + \alpha, 0\right)
+\end{equation} 
+
+Trong đó:
+\begin{itemize}
+	\item $f(x_i^a)$: embedding của hình ảnh \textit{anchor} (hình ảnh tham chiếu).
+	\item $f(x_i^p)$: embedding của hình ảnh \textit{positive} (cùng người với anchor).
+	\item $f(x_i^n)$: embedding của hình ảnh \textit{negative} (người khác).
+	\item $\alpha$: hằng số biên, đảm bảo khoảng cách tối thiểu giữa các cặp positive và negative.
+	\item $\|\cdot\|_2$ là chuẩn Euclid (khoảng cách Euclid)
+\end{itemize}
+
+\subsection{Hiệu suất}
+\begin{table}[H]
+	\centering
+	\caption{So sánh các mô hình nhận diện}
+	\begin{tabular}{|l|l|}
+		\hline
+		\multicolumn{1}{|c|}{\textbf{Mô hình}} & \multicolumn{1}{c|}{\textbf{Độ chính xác}} \\ \hline
+		VGG-Face                               & 89.00\%                                    \\ \hline
+		Facenet                                & 96.00\%                                    \\ \hline
+		\textbf{Facenet512}                    & \textbf{96.55\%}                           \\ \hline
+		ArcFace                                & 97.52\%                                    \\ \hline
+		Dlib                                   & 95.78\%                                    \\ \hline
+		SFace                                  & 96.35\%                                    \\ \hline
+		OpenFace                               & 93.33\%                                    \\ \hline
+	\end{tabular}
+	\label{tab:nhandien}
+\end{table}
+Bảng 2.2 dùng để đánh giá độ chính xác của các mô hình nhận diện gương mặt được lấy số liệu được lấy dựa trên kết quả benchmark thực tế từ nguồn \citet{serengil2024lightface} (trên tập dữ liệu LFW) cho thấy độ chính xác trung bình khoảng 96.55\%. Mô hình này đặc biệt hiệu quả cho hệ thống điểm danh với số lượng học sinh từ 20-50, đảm bảo độ chính xác cao khi tích hợp với MTCNN và cơ sở dữ liệu vector.
+\begin{figure}[H]
+	\begin{center}
+		\includegraphics[scale=0.5]{sosanh.png}
+		\caption{Biểu đồ so sánh độ chính xác của các mô hình nhận diện gương mặt} \label{fi:2-5}
+	\end{center}
+\end{figure}
+Hình 2.5 là biểu đồ trực quan từ số liệu của bảng 2.2 độ chính xác của các mô hình nhận diện gương mặt trên các tập tài liệu lớn.
+\section{Mô hình MiniFASNetV2 trong chống giả mạo gương mặt}
+Trong bối cảnh các hệ thống nhận dạng gương mặt được sử dụng ngày càng rộng rãi trong thực tiễn – từ kiểm soát truy cập, thanh toán điện tử đến giám sát an ninh – nguy cơ bị tấn công bằng hình ảnh hoặc vi-deo giả mạo ngày càng gia tăng. Trước các hình thức tấn công phổ biến như in ảnh, phát lại vi-deo , hoặc đeo mặt nạ, việc tích hợp các cơ chế chống giả mạo là yếu tố bắt buộc nếu muốn đảm bảo tính bảo mật và tin cậy của hệ thống. Một trong những hướng tiếp cận tiêu biểu, cân bằng tốt giữa tốc độ xử lý và hiệu quả nhận dạng, là mô hình MiniFASNetV2 được phát triển bởi nhóm MiniVision AI. Mô hình MiniFASNetV2 đã trở thành một lựa chọn phổ biến và được tích hợp sẵn trong nhiều thư viện nhận diện hiện đại nhờ tính hiệu quả và nhẹ gọn.
+
+Về mặt kiến trúc, MiniFASNetV2 được thiết kế như một mô hình mạng nơ-ron tích chập (CNN) tối giản, sử dụng các kỹ thuật nhẹ hóa mạng như depthwise separable convolutionsm tương tự như kiến trúc MobileNet. Điều này cho phép mô hình duy trì được hiệu quả phân loại nhưng với số lượng tham số thấp hơn đáng kể so với các kiến trúc sâu như ResNet hay Inception. Mô hình được tối ưu để xử lý các ảnh đầu vào có kích thước nhỏ (chỉ 80x80 pixel) nhằm giảm tải tính toán, đồng thời vẫn đủ để nắm bắt các đặc trưng quan trọng của gương mặt, đặc biệt là các đặc trưng texture (kết cấu bề mặt) có thể phân biệt gương mặt thật và gương mặt giả. Đầu ra của mô hình là một vector xác suất softmax gồm hai lớp tương ứng với hai nhãn “live” (thật) và “spoof” (giả mạo), được huấn luyện thông qua hàm mất mát cross-entropy tiêu chuẩn. Mặc dù không thuộc nhóm mô hình tiên tiến sử dụng nhiều đầu vào cảm biến (như depth, IR hoặc thermal), MiniFASNetV2 lại nổi bật nhờ khả năng dễ tích hợp, tính nhẹ gọn, và tốc độ xử lý nhanh.
+\subsection{Nguyên lý hoạt động}
+Nguyên lý hoạt động của MiniFASNetV2 tập trung vào việc khai thác các đặc trưng thị giác tĩnh. Không giống như các mô hình sử dụng chuỗi thời gian hoặc các tín hiệu sinh lý như nhịp tim (rPPG), MiniFASNetV2 hoạt động hiệu quả ngay cả khi chỉ có một khung hình đầu vào. Mô hình học cách phân biệt các tín hiệu giả mạo dựa trên các bất thường phổ biến trong ảnh hoặc vi-deo giả như hiện tượng mất chi tiết do in ảnh, độ phản xạ không thực tế khi dùng màn hình LED, nhiễu ánh sáng không tự nhiên, méo hình học từ việc sử dụng góc quay camera không chuẩn, hoặc các đặc điểm không sinh học khác trên gương mặt giả. Nhờ đặc tính này, mô hình rất thích hợp cho các hệ thống yêu cầu tốc độ xử lý nhanh và sử dụng tài nguyên tính toán giới hạn, chẳng hạn như hệ thống nhúng, thiết bị di động, hoặc các ứng dụng thời gian thực không có khả năng xử lý vi-deo dài hoặc tín hiệu sinh lý phức tạp.
+\subsection{Hiệu suất}
+Bảng 2.3 là kết quả đánh giá chung về mô hình phát hiện giả mạo, dựa vào số liệu của bảng, mô hình cực kì thích hợp cho hệ thống vì ưu điểm hiệu suất tốt đảm bảo không làm chậm tiến độ phát hiện và nhận diện khuôn mặt khi đưa vào thực tiễn.
+\begin{table}[H]
+	\centering
+	\caption{Đánh giá mô hình phát hiện giả mạo}
+	\begin{tabular}{|l|m{7cm}|}
+		\hline
+		\textbf{Tiêu chí}       & \textbf{MiniFASNetV2}   \\ \hline
+		Kiến trúc               & CNN nhẹ                           \\ \hline
+		Kích thước đầu vào      & 80x80 RGB                                                  \\ \hline
+		Độ chính xác trung bình & Khoảng 85–95\%            \\ \hline
+		Ưu điểm                 & Nhẹ, nhanh, chạy thời gian thực, dễ tích hợp                    \\ \hline
+		Nhược điểm              & Không mạnh trong phát hiện giả mạo dạng vi-deo/mặt nạ tinh vi \\ \hline
+		Yêu cầu phần cứng       & CPU/GPU đều chạy tốt, phù hợp sử dụng trên các hệ thống nhúng và điện thoại.\\ \hline
+	\end{tabular}
+	\label{tab:giamao}
+\end{table}
+
+MiniFASNetV2, được triển khai trong dự án Silent-Face-Anti-Spoofing, cho thấy hiệu suất nổi bật trên nhiều bộ dữ liệu benchmark chống giả mạo khuôn mặt như CASIA-FASD, SiW và CelebA-Spoof. Trên tập dữ liệu CASIA-FASD, mô hình đạt giá trị AUC (Area Under Curve) trung bình trên 90\%, thể hiện khả năng phân biệt hiệu quả giữa ảnh thật và các hình thức tấn công phổ biến như in ảnh hoặc phát lại video trong điều kiện ánh sáng tiêu chuẩn. Tuy nhiên, giới hạn của MiniFASNetV2 nằm ở việc chưa khai thác các đặc trưng động, khiến mô hình kém hiệu quả hơn khi đối diện với các tấn công giả mạo tinh vi hơn như deepfake video hoặc mặt nạ 3D chất lượng cao. Trong những trường hợp này, các phương pháp tận dụng tín hiệu sinh lý (ví dụ rPPG) hoặc kết hợp mạng học sâu theo chuỗi thời gian (temporal CNN/RNN) thường đạt ưu thế rõ rệt hơn trong việc phát hiện giả mạo\citep{minivision}.
+
+\section{Cảm biến chuyển động hồng ngoại PIR HC-SR501}
+Cảm biến PIR HC-SR501 là một loại cảm biến hồng ngoại thụ động , một thiết bị điện tử được thiết kế để phát hiện chuyển động của các vật thể phát ra bức xạ hồng ngoại, như cơ thể con người, trong phạm vi quan sát của nó. PIR HC-SR501 là một mô-đun cảm biến phổ biến, được sử dụng rộng rãi trong các ứng dụng nhúng và IoT, nhờ kích thước nhỏ gọn, giá thành thấp, và khả năng tích hợp dễ dàng với các nền tảng như Raspberry Pi.
+\subsection{Nguyên lý hoạt động}
+Cảm biến PIR HC-SR501 hoạt động dựa trên việc phát hiện sự thay đổi của bức xạ hồng ngoại , tức là năng lượng nhiệt phát ra từ các vật thể ấm, như cơ thể con người, trong dải bước sóng từ 8 đến 14 micromet. Không giống các cảm biến chủ động phát ra năng lượng để đo lường, cảm biến PIR là thụ động, nghĩa là nó chỉ nhận bức xạ hồng ngoại từ môi trường mà không phát ra tín hiệu.
+
+Thành phần chính của HC-SR501 là một cảm biến pyroelectric, một loại cảm biến chuyển đổi sự thay đổi nhiệt độ thành tín hiệu điện. Cảm biến này được bao phủ bởi một thấu kính Fresnel \footnote{Fresnel là một loại thấu kính phẳng giúp tập trung bức xạ hồng ngoại và mở rộng phạm vi phát hiện, thường lên đến 7 mét với góc quan sát khoảng 120 độ}. Hai chiết áp trên mô-đun cho phép điều chỉnh độ nhạy và thời gian trễ, tức là khoảng thời gian tín hiệu cao được duy trì sau khi phát hiện chuyển động.
+
+Đầu dò nhiệt điện được chia thành hai phần riêng biệt. Khi không có chuyển động, cả hai phần này nhận được lượng bức xạ hồng ngoại cân bằng. Khi một vật thể phát nhiệt di chuyển qua vùng cảm biến, nó sẽ lần lượt đi qua từng phần của đầu dò, gây ra sự thay đổi khác biệt về bức xạ hồng ngoại giữa hai phần. Sự thay đổi đột ngột này tạo ra một tín hiệu điện áp. Mạch xử lý bên trong module HC-SR501 sẽ khuếch đại và lọc tín hiệu này. Nếu tín hiệu vượt quá một ngưỡng nhất định (cho thấy có chuyển động đáng kể), chân tín hiệu đầu ra của module sẽ chuyển từ mức thấp sang mức cao và duy trì trong một khoảng thời gian nhất định (có thể điều chỉnh được trên module). Sau khoảng thời gian đó, nếu không còn chuyển động, tín hiệu sẽ trở về mức thấp.
+
+Trong hệ thống điểm danh gương mặt, cảm biến PIR HC-SR501 được sử dụng để kích hoạt quá trình nhận diện gương mặt chỉ khi phát hiện chuyển động của người trong phạm vi quan sát, thường là trước webcam gắn trên Raspberry Pi 5. Điều này giúp tiết kiệm năng lượng và giảm tải tính toán, vì hệ thống không cần liên tục xử lý vi-deo khi không có người xuất hiện.
+
+Cảm biến đặc biệt hữu ích trong các môi trường như lớp học hoặc văn phòng, nơi người dùng chỉ xuất hiện tại các thời điểm cụ thể. Khi PIR HC-SR501 phát hiện chuyển động, nó gửi tín hiệu đến Raspberry Pi, kích hoạt webcam và pipeline nhận diện gương mặt MTCNN, FaceNet và MiniFASNetV2. Nếu không có chuyển động, hệ thống chuyển sang chế độ chờ, giảm tiêu thụ tài nguyên. Rất nhiều ứng dụng thực tiễn đã sử dụng PIR HC-SR501 để tăng hiệu quả vận hành của các hệ thống nhúng trong các ứng dụng tự động hóa như điểm danh hoặc giám sát.
+\subsection{Hiệu suất}
+Thực nghiệm cho thấy, độ trễ từ khi phát hiện chuyển động đến khi camera được bật và pipeline AI hoạt động chỉ khoảng 300–500ms, đủ nhanh để không ảnh hưởng trải nghiệm người dùng. Kết hợp với GUI (Tkinter hoặc Flask), cảm biến có thể được dùng để thay đổi trạng thái giao diện – ví dụ chuyển từ màn hình chờ sang chế độ nhận diện, hoặc đưa ra cảnh báo “phát hiện chuyển động” ngay trước bước xác thực sinh trắc. Ngoài ra, PIR còn có thể đóng vai trò là một phần trong hệ thống chống giả mạo vật lý, như phát hiện khi có người thật đứng trước hệ thống, phân biệt với các tình huống tấn công bằng hình ảnh tĩnh hay phát lại vi-deo.
+
+Một số hạn chế của HC-SR501 cũng cần được lưu ý: cảm biến không thể phát hiện người đứng yên (vì không có thay đổi trong trường hồng ngoại), dễ bị ảnh hưởng bởi nhiệt độ môi trường cao hoặc ánh nắng trực tiếp, và không phân biệt loại đối tượng chuyển động. Do đó, nó chỉ nên đóng vai trò là tín hiệu kích hoạt sơ cấp, không dùng làm tiêu chí xác minh cuối cùng. Tuy nhiên, khi được phối hợp hợp lý với các thuật toán thị giác máy tính và mô hình AI, cảm biến này giúp tạo nên một hệ thống nhận diện vừa tiết kiệm tài nguyên, giảm tải xử lý không cần thiết, và tăng độ tin cậy khi triển khai trong thực tế.
+
+\section{Backend với Flask và Ngrok}
+Flask là một khung phát triển web nhẹ của Python, dùng để thực hiện các giao diện lập trình cho phép các hệ thống trao đổi dữ liệu qua internet bằng các lệnh đơn giản như gửi hoặc nhận thông tin. Flask được gọi là micro-framework vì nó chỉ cung cấp các tính năng cơ bản, như xử lý yêu cầu từ người dùng, giúp lập trình viên dễ dàng tùy chỉnh theo nhu cầu.
+
+Ngrok là một công cụ tạo đường hầm, giúp các ứng dụng web chạy trên máy cục bộ, như Flask trên Raspberry Pi, có thể được truy cập từ internet thông qua một địa chỉ công cộng. Ngrok đặc biệt hữu ích khi cần thử nghiệm hoặc chia sẻ ứng dụng mà không cần triển khai lên máy chủ công cộng \citep{grinberg2018}.
+
+Flask hoạt động như một máy chủ web nhỏ, thường dưới dạng JSON, một định dạng dữ liệu dễ đọc, hoặc trang web HTML. Flask sử dụng WSGI (Web Server Gateway Interface), một chuẩn để kết nối ứng dụng Python với máy chủ web, đảm bảo xử lý yêu cầu nhanh chóng.
+
+Trong Flask, các điểm cuối, như /register hoặc /attendance, được thiết kế để thực hiện các nhiệm vụ cụ thể, ví dụ lưu thông tin người dùng hoặc ghi nhận điểm danh. Flask nhẹ, phù hợp với tài nguyên hạn chế của Raspberry Pi, và dễ dàng mở rộng để hỗ trợ truy cập từ xa khi kết hợp với ngrok.
+
+Ngrok tạo một đường hầm an toàn từ Raspberry Pi chạy Flask đến một máy chủ ngrok trên đám mây, cung cấp một địa chỉ công cộng để truy cập ứng dụng qua internet. Ngrok sử dụng HTTPS, một giao thức truyền dữ liệu an toàn qua mã hóa SSL hoặc TLS, đảm bảo thông tin như dữ liệu điểm danh được bảo vệ khỏi truy cập trái phép. 
+
+Sự kết hợp giữa Flask và ngrok tạo ra một hệ thống linh hoạt, cho phép vừa vận hành cục bộ trên Raspberry Pi vừa hỗ trợ truy cập từ xa, đáp ứng nhu cầu của các môi trường như lớp học hoặc văn phòng, nơi cần theo dõi điểm danh từ nhiều thiết bị.
+\section{Mã QR}
+Mã QR (Quick Response Code) là một loại mã vạch hai chiều, có khả năng lưu trữ lượng lớn thông tin (ví dụ: URL, văn bản, thông tin liên hệ) trong một lưới các ô vuông đen trắng. Không giống mã vạch truyền thống chỉ đọc được một chiều, mã QR có thể được đọc theo cả chiều ngang và chiều dọc, giúp chúng lưu trữ dữ liệu hiệu quả hơn và dễ dàng đọc được từ nhiều góc độ.
+
+Quá trình đọc mã QR của một thư viện bao gồm hai giai đoạn, giai đoạn đầu tiên là phát hiện, định vị mã QR trong một hình ảnh phức tạp, thư viện QR dựa vào các mẫu hình chuẩn và độc đáo có trong cấu trúc của mã QR:
+\begin{enumerate}
+	\item \textbf{Vùng yên tĩnh:} Đây là một vùng biên trắng (thường có độ dày ít nhất 4 module) bao quanh toàn bộ mã QR. Vùng này cực kỳ quan trọng vì nó giúp bộ đọc phân biệt mã QR với các đối tượng khác trong nền, đảm bảo không có nhiễu từ bên ngoài làm ảnh hưởng đến quá trình đọc.
+	\item \textbf{Mẫu tìm kiếm:} Mã QR luôn có ba hình vuông lớn, giống nhau, được đặt ở ba góc (trên cùng bên trái, trên cùng bên phải và dưới cùng bên trái). Các mẫu này có cấu trúc tỷ lệ cố định (vòng đen ngoài, vòng trắng giữa, và hình vuông đen trong cùng với tỷ lệ 1:1:3:1:1), giúp bộ đọc dễ dàng nhận diện chúng trong bất kỳ hình ảnh nào.
+	Tác dụng là chúng cho phép bộ đọc xác định sự hiện diện của mã QR, xác định vị trí, định vị chính xác các góc của mã. Vì có ba mẫu, bộ đọc có thể xác định được hướng xoay của mã (góc thứ tư không có mẫu định vị). Điều này cho phép đọc mã QR ở bất kỳ góc quay nào.
+	\item \textbf{Mẫu căn chỉnh:} Là một hình vuông nhỏ hơn (có thể nhiều hơn một tùy thuộc vào kích thước mã QR) thường nằm ở phía dưới bên phải (hoặc rải rác đối với các phiên bản lớn hơn).Giúp hiệu chỉnh các biến dạng do mã QR bị nghiêng, bẻ cong, hoặc chụp từ một góc xiên. Bằng cách sử dụng các mẫu này, thư viện có thể điều chỉnh lưới đọc để phù hợp với sự biến dạng, đảm bảo đọc chính xác từng module.
+	\item \textbf{Mẫu thời gian:} Là một đường kẻ xen kẽ giữa các module đen và trắng, chạy dọc theo hai cạnh giữa các mẫu định vị (tạo thành hình chữ L). Có tác dụng giúp bộ đọc xác định kích thước của từng module (ô vuông đen/trắng nhỏ nhất) và thiết lập hệ thống lưới tọa độ chính xác cho toàn bộ mã QR. Điều này cho phép đọc mã QR với các kích thước vật lý khác nhau.
+	\item \textbf{Vùng phân cách:} Một vùng trắng mỏng nằm giữa các mẫu định vị và khu vực dữ liệu. Nó đảm bảo các mẫu định vị không bị nhầm lẫn với dữ liệu.
+\end{enumerate}
+
+Sau khi đã phát hiện và căn chỉnh mã QR, tới giai đoạn 2 thư viện sẽ tiến hành giải mã dữ liệu theo các bước:
+\begin{enumerate}
+\item \textbf{Chụp ảnh và tiền xử lý:} Hình ảnh mã QR được camera chụp lại. Sau đó ảnh màu được chuyển thành ảnh xám, sau đó được chuyển thành ảnh nhị phân (chỉ còn màu đen và trắng) bằng cách áp dụng một ngưỡng. Điều này giúp chuẩn hóa hình ảnh và làm nổi bật các module đen/trắng. Các thuật toán lọc có thể được áp dụng để loại bỏ nhiễu trong ảnh, làm cho các module rõ ràng hơn.
+\item \textbf{Đọc Module dữ liệu:} Dựa vào các mẫu định vị, mẫu căn chỉnh và mẫu thời gian, thư viện sẽ xác định được một lưới chính xác bao trùm toàn bộ mã QR. Nó sẽ duyệt qua từng ô (module) trong lưới này. Mỗi ô màu đen được coi là một bit '1' và mỗi ô màu trắng là một bit '0' (hoặc ngược lại tùy theo chuẩn). Các bit này được đọc theo một thứ tự xác định trước thường là zigzag hoặc theo các cột.
+\item \textbf{Đọc thông tin phiên bản:} Mã QR có nhiều "phiên bản" (từ 1 đến 40), mỗi phiên bản có kích thước (số hàng/cột module) và khả năng lưu trữ dữ liệu khác nhau.Thông tin phiên bản được mã hóa trong một vùng nhỏ gần mẫu định vị phía trên bên phải. Bộ đọc sẽ giải mã thông tin này để biết kích thước của mã QR hiện tại và cấu trúc dữ liệu của nó.
+\item \textbf{Đọc thông tin định dạng:} Thông tin định dạng được mã hóa ở hai vị trí gần các mẫu định vị. Nó chứa hai phần quan trọng:
+\begin{itemize}
+\item Mức độ sửa lỗi: Cho biết mức độ phục hồi lỗi được áp dụng cho mã QR này (L, M, Q, H).
+\item Mẫu mặt nạ: Mã QR sử dụng các "mẫu mặt nạ" để đảm bảo sự phân bố đồng đều giữa các module đen và trắng, giúp mã dễ đọc hơn.
+\end{itemize}
+\item \textbf{Gỡ mặt nạ:} Sau khi đọc được thông tin mẫu mặt nạ, thư viện sẽ áp dụng phép toán XOR ngược lại để "gỡ mặt nạ" dữ liệu. Điều này khôi phục các bit dữ liệu về trạng thái gốc trước khi áp dụng mặt nạ.
+\item \textbf{Sửa lỗi:} Mã QR sử dụng thuật toán sửa lỗi Reed-Solomon. Thuật toán này thêm các bit dữ liệu dự phòng vào dữ liệu gốc khi mã QR được tạo.
+
+Khi giải mã, nếu có một số module bị hỏng, bị che khuất, hoặc bị sai màu, thuật toán Reed-Solomon có thể sử dụng các bit dự phòng để tái tạo lại dữ liệu gốc bị mất hoặc bị lỗi. Mức độ sửa lỗi cao hơn giúp mã QR bền hơn nhưng lại giảm dung lượng lưu trữ dữ liệu thực tế. Có bốn cấp độ sửa lỗi (L, M, Q, H) tương ứng với khả năng phục hồi dữ liệu khác nhau:
+\begin{itemize}
+\item L (Low): Phục hồi khoảng 7\% dữ liệu.
+\item M (Medium): Phục hồi khoảng 15\% dữ liệu.
+\item Q (Quartile): Phục hồi khoảng 25\% dữ liệu.
+\item H (High): Phục hồi khoảng 30\% dữ liệu.
+\end{itemize}
+
+\end{enumerate}
+Sau khi dữ liệu đã được sửa lỗi và khôi phục, chuỗi bit cuối cùng sẽ được giải mã theo chế độ mã hóa đã biết (số, chữ-số, byte/nhị phân, Kanji) để chuyển thành thông tin mà con người có thể đọc và hiểu được (ví dụ: một URL, một đoạn văn bản, số điện thoại, v.v.).
+\section{Mạch khuếch đại âm thanh DAC MAX98357 I2S}
+Module DAC MAX98357A (Digital-to-Analog Converter - Bộ chuyển đổi số thành analog) là một thành phần quan trọng trong hệ thống điểm danh tự động, đảm nhận nhiệm vụ chuyển đổi tín hiệu âm thanh số thành analog và khuếch đại để phát thông báo trạng thái điểm danh qua loa. Module này sử dụng giao thức I2S (Inter-IC Sound), một chuẩn giao tiếp số được thiết kế để truyền dữ liệu âm thanh giữa các vi mạch. I2S bao gồm ba tín hiệu chính: đồng hồ bit (BCLK - Bit Clock), đồng hồ chọn kênh trái/phải (LRCLK - Left/Right Clock), và dữ liệu âm thanh (DIN - Data In). Các tín hiệu này đảm bảo truyền dữ liệu âm thanh số từ Raspberry Pi 5 đến MAX98357A một cách đồng bộ và chính xác, giảm thiểu nhiễu và sai lệch.
+
+Cấu trúc của MAX98357A tích hợp một bộ chuyển đổi số-tương tự (DAC) và một bộ khuếch đại Class D, cho phép module đạt hiệu suất năng lượng cao với công suất đầu ra tối đa 3.2W khi kết nối với loa 4Ohm tại nguồn điện 5V. Bộ khuếch đại Class D hoạt động dựa trên kỹ thuật điều chế độ rộng xung (PWM - Pulse Width Modulation), trong đó tín hiệu âm thanh số được chuyển thành sóng vuông ở tần số cao (khoảng 300 kHz). Sóng vuông này sau đó được lọc bởi cuộn dây của loa để tái tạo tín hiệu âm thanh analog, mang lại chất lượng âm thanh rõ ràng với độ méo hài tổng (THD - Total Harmonic Distortion) dưới 10\%. So với các bộ khuếch đại Class A hoặc Class AB, Class D của MAX98357A có hiệu suất năng lượng cao hơn, giảm tổn hao nhiệt, phù hợp cho các hệ thống nhúng như Raspberry Pi.
+\chapter{Hệ thống điểm danh tự động sử dụng nhận diện gương mặt và mã QR trên Raspberry Pi 5}
+\thispagestyle{fancy}
+\section{Mục tiêu kỹ thuật và kiến trúc tổng thể}
+Hệ thống điểm danh gương mặt sử dụng Raspberry Pi 5 được thiết kế nhằm đáp ứng các mục tiêu kỹ thuật trọng yếu như thực hiện nhận diện gương mặt chính xác theo thời gian thực, tự động hóa quá trình điểm danh, và cung cấp giao diện quản lý thân thiện cho người dùng. Hệ thống tích hợp công nghệ trí tuệ nhân tạo và IoT để đảm bảo tính chính xác, hiệu quả và khả năng tích hợp với các dịch vụ bên ngoài như Google Sheets.
+
+Trước hết, hệ thống phải đảm bảo khả năng nhận diện gương mặt với độ chính xác cao, kể cả trong các điều kiện ánh sáng khác nhau hoặc khi người dùng đeo kính, khẩu trang. Thuật toán nhận diện gương mặt dựa trên thư viện học sâu như Facenet hoặc MTCNN được triển khai trên Raspberry Pi 5, tận dụng khả năng xử lý mạnh mẽ của nền tảng này. Ngoài ra, cảm biến PIR được tích hợp để tự động kích hoạt nhận diện khi phát hiện chuyển động, giúp tiết kiệm năng lượng và tăng tính tự động hóa. Hệ thống cũng cung cấp cơ chế chống giả mạo để đảm bảo tính bảo mật, ngăn chặn việc sử dụng ảnh tĩnh hoặc vi-deo để qua mặt nhận diện.
+
+Hệ thống còn có nhiệm vụ ghi nhận và lưu trữ dữ liệu điểm danh, đồng bộ hóa với Google Sheets để hỗ trợ quản lý dữ liệu từ xa. Giao diện người dùng được xây dựng bằng Tkinter, cho phép người quản lý dễ dàng thực hiện các tác vụ như thêm người mới, xem lịch sử điểm danh, và quản lý cơ sở dữ liệu. Các tính năng bổ sung bao gồm gửi mã QR qua email để xác nhận điểm danh và sử dụng TTS để thông báo kết quả nhận diện.
+
+Về mặt kiến trúc, hệ thống được tổ chức thành ba lớp chức năng chính. Lớp đầu tiên là lớp thu thập dữ liệu, bao gồm webcam để chụp hình ảnh gương mặt và cảm biến PIR để phát hiện chuyển động. Lớp thứ hai là lớp xử lý trung tâm, sử dụng Raspberry Pi 5 để chạy thuật toán nhận diện, xử lý dữ liệu, và quản lý giao tiếp. Lớp thứ ba là lớp giao tiếp người dùng và dịch vụ bên ngoài, bao gồm giao diện Tkinter, API Flask để đồng bộ Google Sheets, và các module SMTP/TTS cho thông báo. Hệ thống sử dụng giao thức HTTP REST API để giao tiếp nội bộ và với các dịch vụ bên ngoài, đảm bảo tính tương thích và dễ dàng mở rộng.
+
+\section{Thiết kế hệ thống}
+\subsection{Sơ đồ kết nối}
+\begin{figure}[H]
+	\begin{center}
+		\includegraphics[scale=0.5]{sodoketnoi.png}
+		\caption{Sơ đồ kết nối của hệ thống} \label{fi:3-1}
+	\end{center}
+\end{figure}
+Hình 3.1 trình bày sơ đồ kết nối (wiring diagram), mô tả chi tiết cách các thành phần phần cứng được liên kết với Raspberry Pi 5. Webcam USB, một thiết bị ngoại vi cung cấp hình ảnh độ phân giải tối thiểu 720p, được kết nối trực tiếp với cổng USB của Raspberry Pi 5, đảm bảo truyền dữ liệu hình ảnh với tốc độ cao thông qua giao thức USB 2.0/3.0. 
+
+Cảm biến PIR, hoạt động dựa trên nguyên lý phát hiện sự thay đổi bức xạ hồng ngoại từ cơ thể người, được kết nối với chân GPIO 17 của Raspberry Pi 5. Tín hiệu từ cảm biến PIR, ở dạng logic số (0 hoặc 1), được Raspberry Pi 5 đọc qua giao thức GPIO để kích hoạt webcam, từ đó tối ưu hóa năng lượng bằng cách chỉ bật thiết bị khi cần thiết. Module khuếch đại âm thanh DAC MAX98357 được kết nối với các chân GPIO 18, 19, 21 của Raspberry Pi, module được kết nối với loa 4Ohm 3W để đọc kết quả điểm danh. Hệ thống hiển thị giao diện hệ thống trên LCD 7 inch qua cổng micro- HDMI trên Raspberry Pi.
+\subsection{Sơ đồ khối hệ thống}
+\begin{figure}[H]
+	\begin{center}
+		\includegraphics[scale=0.18]{sodo.jpg}
+		\caption{Sơ đồ khối tổng thể của hệ thống} \label{fi:3-2}
+	\end{center}
+\end{figure}
+Hình 3-2 minh họa sơ đồ khối tổng thể của hệ thống điểm danh gương mặt sử dụng Raspberry Pi 5. Hệ thống được chia thành năm khối chức năng chính: khối thu thập dữ liệu, khối xử lý dữ liệu, khối giao tiếp người dùng, và khối nguồn. Các khối này được kết nối thông qua các giao tiếp chuẩn như USB, GPIO, và HTTPS.
+
+Khối thu thập dữ liệu sử dụng webcam kết nối qua cổng USB để ghi nhận hình ảnh gương mặt và cảm biến PIR kết nối qua GPIO để phát hiện chuyển động. Khối xử lý dữ liệu, dựa trên Raspberry Pi 5, thực hiện các tác vụ tính toán như chạy mô hình nhận diện gương mặt, lưu trữ dữ liệu vào SQLite, và quản lý giao tiếp với các dịch vụ bên ngoài. Khối giao tiếp người dùng bao gồm giao diện Tkinter hiển thị trên màn hình, API Flask để đồng bộ với Google Sheets, và loa để phát TTS. Khối nguồn điện cung cấp nguồn 5V–5A thông qua cổng USB-C, tích hợp mạch bảo vệ quá dòng, áp để đảm bảo an toàn vận hành.
+\subsection{Khối thu thập dữ liệu}
+Khối thu thập dữ liệu bao gồm hai thành phần chính: camera USB và cảm biến PIR HC-SR501. Webcam USB với độ phân giải 720p được kết nối với Raspberry Pi 5 qua cổng USB và được quản lý bằng OpenCV để thu thập khung hình theo thời gian thực. Cảm biến PIR HC-SR501 được kết nối với chân GPIO 17 của Raspberry Pi 5.
+
+\subsection{Khối xử lý và điều khiển}
+\begin{figure}[H]
+	\begin{center}
+		\includegraphics[scale=0.3]{Rp5.jpg}
+		\caption{Raspberry Pi 5 GPIO} \label{fi:3-3} (Nguồn: \citet{gpio})
+	\end{center}
+\end{figure}
+Khối xử lý và điều khiển sử dụng Raspberry Pi 5 làm nền tảng trung tâm, chịu trách nhiệm thực thi các thuật toán nhận diện và quản lý toàn bộ hệ thống. Raspberry Pi 5 có ưu điểm về hiệu năng, bộ nhớ và hỗ trợ phần cứng phù hợp cho các ứng dụng thực tế như nhận diện gương mặt, xác thực người dùng, và đặc biệt là phát hiện tấn công giả mạo trong môi trường không có GPU chuyên dụng. Hình 3.3 minh họa cho hệ thống nhúng Raspberry Pi 5 được dùng là thành phần chính trong hệ thống điểm danh bằng nhận diện gương mặt.
+
+Cụ thể, hệ thống triển khai trên Raspberry Pi 5 có thể vận hành một pipeline nhận diện gương mặt hoàn chỉnh bao gồm: phát hiện gương mặt bằng MTCNN, trích xuất đặc trưng bằng FaceNet 512, xác thực với dữ liệu embedding đã đăng ký, và tích hợp mô hình MiniFASNetV2 để kiểm tra xem gương mặt đưa vào có thật hay là hình ảnh/vi-deo giả. MTCNN được sử dụng cho bước phát hiện gương mặt nhờ khả năng phát hiện chính xác ngay cả trong các điều kiện khó khăn như góc mặt nghiêng hoặc ánh sáng yếu.
+
+Sau khi gương mặt được cắt và căn chỉnh bởi MTCNN, mô hình FaceNet 512 tiếp tục được sử dụng để mã hóa gương mặt thành vector đặc trưng. Đây là bước then chốt trong nhận diện vì nó chuyển đổi hình ảnh thành không gian số học có thể đo lường. Với khả năng xử lý tốt các vector chiều cao, Pi 5 cho phép kiểm tra 1:N hoặc 1:1 trên cơ sở dữ liệu người dùng cục bộ mà không cần gửi lên cloud, đảm bảo tính riêng tư và độ trễ thấp trong môi trường offline.
+
+Ngoài ra, các chân GPIO của Raspberry Pi 5 được sử dụng để tích hợp cảm biến PIR HC-SR501 và mô-đun DAC MAX98357A, hỗ trợ kích hoạt pipeline nhận diện và cung cấp thông báo âm thanh. Raspberry Pi 5 có 40 chân GPIO, trong đó 26 chân là GPIO đa năng, các chân còn lại hỗ trợ các giao thức giao tiếp như I2C, SPI, UART, và PWM.
+
+\begin{itemize}
+\item I2C: Giao thức nối tiếp dùng để kết nối nhiều thiết bị trên cùng một bus.
+\item SPI: Giao thức tốc độ cao phù hợp cho truyền dữ liệu nhanh.
+\item UART: Giao thức truyền thông nối tiếp đơn giản.
+\item PWM: Kỹ thuật điều chế độ rộng xung, dùng để điều chỉnh tín hiệu analog.
+\end{itemize}
+
+Tích hợp cảm biến PIR HC-SR501 và module MAX98357A qua GPIO. Trong hệ thống, cảm biến HC-SR501 được kết nối với Raspberry Pi 5 qua GPIO17 cấu hình ở chế độ đầu vào để nhận tín hiệu chuyển động. Tín hiệu từ cảm biến được xử lý thông qua thư viện gpiod, cho phép đọc trạng thái GPIO trong luồng nền. Module MAX98357A được điều khiển bởi Raspberry Pi 5 bằng thư viện Google Text-to-Speech cho chế độ online và khi offline thì sử dụng thư viện espeak, chuyển đổi văn bản thành giọng nói để thông báo kết quả nhận diện, chẳng hạn như “Điểm danh thành công: Linh”. 
+\subsection{Khối giao tiếp người dùng}
+
+\begin{figure}[H]
+	\begin{center}
+		\includegraphics[scale=0.4]{GUI.png}
+		\caption{Giao diện GUI} \label{fi:3-4} 
+	\end{center}
+\end{figure}
+
+Khối giao tiếp người dùng bao gồm giao diện Tkinter hiển thị bằng LCD 7 inch, loa cho TTS. Hình 3.4 thể hiện giao diện Tkinter, một framework lập trình giao diện đồ họa sử dụng Python, được triển khai trên màn hình kết nối với Raspberry Pi 5 qua cổng micro-HDMI. Giao diện này hiển thị luồng vi-deo từ webcam, các nút bấm như “Khởi động”, “Tạm dừng”, “ Thoát”, “Thêm người mới” và “Dữ liệu điểm danh”, cùng vùng hiển thị thông tin nhận diện. Tkinter được chọn do tính nhẹ và khả năng tích hợp tốt với môi trường nhúng, cho phép người quản lý thực hiện các thao tác quản lý mà không cần chuyên môn sâu. Mạch DAC MAX98357 điều khiển loa 4 Ohm 3W giao tiếp với Raspberry Pi 5 qua giao thức I2S.
+\subsection{Khối lưu trữ dữ liệu}
+Khối lưu trữ dữ liệu của hệ thống được thiết kế để quản lý thông tin điểm danh một cách hiệu quả, đảm bảo khả năng truy xuất nhanh chóng và đồng bộ hóa liên tục giữa các thành phần trên Raspberry Pi 5. Hệ thống kết hợp lưu trữ cục bộ với đồng bộ hóa trực tuyến, sử dụng các công cụ như gspread, pandas, và SQLite3, cùng các file dữ liệu cục bộ và Google Sheets để hỗ trợ cả môi trường có kết nối mạng và offline, phù hợp với yêu cầu vận hành trong môi trường nhúng.
+
+Dữ liệu thông tin gương mặt và đường dẫn các ảnh của mỗi người được lưu vào database quản lí bằng thư viện SQLite3, dữ liệu được lưu cục bộ trên thẻ nhớ gắn trực tiếp vào Raspberry Pi 5
+\subsection{Khối nguồn}
+Khối nguồn được thiết kế với hai phương án cấp điện: adapter 12V và mạch 3S 21700, tích hợp module sạc và bảo vệ, cùng mạch chuyển nguồn tự động và sạc pin tự làm bằng diode SR54. Adapter 12V là nguồn điện ngoài cung cấp điện áp 12V, được giảm áp xuống 5V bằng bộ chuyển đổi buck (step-down converter) để phù hợp với yêu cầu 5V 5A của Raspberry Pi 5. Bộ chuyển đổi buck, hoạt động dựa trên nguyên lý điều chỉnh xung, đảm bảo hiệu suất chuyển đổi cao và ổn định điện áp đầu ra.
+
+Mạch 3S 21700 sử dụng ba cell pin 21700 có dung lượng cao 5000mAh mỗi cell, được kết nối theo cấu hình 3S (3 cell nối tiếp), tạo ra điện áp danh định 11.1V (tối đa 12.6V khi sạc đầy). Module sạc và bảo vệ tích hợp mạch cân bằng và bảo vệ quá dòng/quá áp, giám sát trạng thái pin và ngắt mạch khi điện áp vượt ngưỡng (thường 4.2V/cell khi sạc và 2.5V/cell khi xả). Điện áp từ mạch 3S 21700 được chuyển đổi xuống 5V bằng bộ buck.
+
+Mạch chuyển nguồn tự động được thiết kế để ưu tiên sử dụng adapter 12V khi có sẵn, chuyển sang pin 3S 21700 khi adapter bị ngắt. Mạch này sử dụng diode SR54 (Schottky diode), một loại diode có điện áp rơi thấp (khoảng 0.3–0.5V) và khả năng chịu dòng lớn, để tách nguồn adapter và pin, đảm bảo không có dòng ngược. Khi adapter hoạt động, diode SR54 ngăn dòng từ pin chảy ngược, và khi adapter ngắt, pin tự động cấp nguồn.
+
+Nguồn cấp cho hệ thống bằng nguồn adapter 12V 5A và mạch pin 3s có module sạc và bảo vệ, chúng kết nối với mạch hạ áp XY3606T đẩu ra 4 cổng USB thuận tiện cấp nguồn cho Raspberry Pi 5 và màn hình LCD. Công suất tiêu thụ được ước tính ở bảng 3.2.
+
+\section{Thiết kế phần mềm}
+Phần thiết kế phần mềm tập trung vào việc phát triển các module lập trình để thực hiện các chức năng cốt lõi của hệ thống điểm danh gương mặt trên Raspberry Pi 5, bao gồm huấn luyện mô hình nhận diện, thực hiện nhận diện theo thời gian thực, cung cấp giao diện đồ họa cục bộ, và triển khai ứng dụng web quản lý dữ liệu điểm danh. 
+
+Hệ thống được xây dựng bằng ngôn ngữ lập trình Python, sử dụng các thư viện chuyên dụng như DeepFace, OpenCV, Tkinter, Flask, gspread, được tối ưu hóa để vận hành hiệu quả trong môi trường nhúng. Các thành phần được thiết kế theo mô hình mô-đun hóa, đảm bảo tính mở rộng và khả năng bảo trì, với các quy trình được mô tả chi tiết trong các tiểu mục tiếp theo.
+\subsection{Lưu đồ giải thuật hệ thống}
+\begin{figure}[H]
+	\begin{center}
+		\includegraphics[scale=0.18]{luudo.jpg}
+		\caption{Lưu đồ thuật toán hệ thống} \label{fi:3-5} 
+	\end{center}
+\end{figure}
+Hình 3.5 mô tả lưu đồ tổng thể của hệ thống điểm danh sử dụng Raspberry Pi. Người dùng khởi động hệ thống, giao diện GUI và Web sẽ được hiển thị. Từ đây, người dùng có thể chọn các chức năng như: Thêm người mới vào hệ thống, xem dữ liệu điểm danh, bắt đầu quá trình nhận diện và điểm danh. Người dùng có thể chụp 10 ảnh bằng webcam để tạo dữ liệu khuôn mặt. Nếu ảnh hợp lệ, hệ thống sẽ yêu cầu nhập tên, sau đó có thể lựa chọn huấn luyện để cập nhật cơ sở dữ liệu nhận diện.
+
+Sau khi khởi động, hệ thống sẽ bật webcam, cảm biến PIR và nhận diện mã QR (nếu có). Nếu cảm biến PIR không phát hiện chuyển động, hệ thống sẽ rơi vào trạng thái chờ. Khi có tín hiệu PIR hoặc có mã QR được phát hiện, webcam tiếp tục xử lý hình ảnh. Nếu phát hiện khuôn mặt hệ thống kiểm tra đây có phải là gương mặt thật hay không, nếu hợp lệ, tiến hành nhận diện và xác định danh tính. Nếu nhận diện thành công, thông tin người dùng sẽ được ghi nhận vào hệ thống điểm danh và đồng bộ lên Google Sheet. Nếu không thành công, hệ thống sẽ tiếp tục vòng lặp xử lý khung hình. Nếu không phát hiện gương mặt, hệ thống sẽ kiểm tra có mã QR được quét không. Nếu có, thông tin QR cũng được ghi nhận điểm danh lên Google Sheet như với gương mặt. Sau mỗi vòng xử lý, hệ thống quay lại quá trình xử lý khung hình để tiếp tục điểm danh người tiếp theo.
+\subsection{Xây dựng chương trình nhận diện gương mặt}
+Chương trình nhận diện gương mặt được phát triển dựa trên file huấn luyện được chạy trên nền Raspberry Pi 5 nhằm tạo ra một mô hình nhận diện dựa trên dữ liệu ảnh từ cơ sở dữ liệu, hỗ trợ quá trình điểm danh tự động. Hệ thống này được thiết kế để trích xuất đặc trưng gương mặt, tạo vector biểu diễn, và chuẩn bị dữ liệu huấn luyện, đảm bảo khả năng hoạt động hiệu quả trong môi trường nhúng. Quá trình này được tối ưu hóa để tận dụng tài nguyên hạn chế của thiết bị, với cơ chế kiểm tra và xử lý lỗi được tích hợp để tăng độ tin cậy.
+
+Quá trình bắt đầu bằng việc sử dụng mô hình nhận diện để phát hiện và cắt vùng gương mặt từ các ảnh trong thư mục ảnh gốc, với các tham số như kích thước mục tiêu, khoảng cách lề, và kích thước gương mặt tối thiểu được định nghĩa để chuẩn hóa dữ liệu đầu vào. Để tối ưu hóa hiệu suất, hệ thống kiểm tra thời gian sửa đổi của ảnh, bỏ qua xử lý lại nếu không có thay đổi, giảm tải cho thiết bị. Các gương mặt được cắt được lưu vào một thư mục theo cấu trúc phân cấp dựa trên mã định danh người dùng, với tên file phản ánh trạng thái đã xử lý.
+
+Tiếp theo, một mô hình trích xuất vector đặc trưng để chuyển đổi các gương mặt đã cắt thành các vector 512 chiều, sử dụng cơ chế xử lý theo lô để phù hợp với tài nguyên hạn chế của Raspberry Pi 5. Dữ liệu được chuẩn hóa bằng cách chuyển đổi giá trị pixel về một phạm vi cụ thể và sử dụng định dạng số học hiệu quả từ OpenCV, trong khi nhãn được mã hóa thành số nguyên dựa trên tên người dùng và lưu ánh xạ này vào một tệp pickle. Dữ liệu huấn luyện được chia thành phần huấn luyện và phần kiểm tra, sau đó lưu trữ dưới định dạng nhị phân bằng h5py với thuộc tính kích thước vector.
+
+Trước khi thực hiện huấn luyện, hệ thống kiểm tra tính toàn vẹn của dữ liệu bằng cách xác minh số lượng người dùng và ảnh trong thư mục ảnh, phát cảnh báo và dừng lại nếu không có dữ liệu đủ điều kiện. Một cơ chế phát hiện lỗi ánh xạ được sử dụng để yêu cầu sửa lỗi nếu cần, trong khi các trường hợp người dùng có ít ảnh hơn ngưỡng được ghi nhận và loại bỏ để đảm bảo chất lượng mô hình. Người dùng có thể chọn chế độ xử lý thông minh để chỉ xử lý ảnh thay đổi hoặc chế độ xử lý lại toàn bộ, với chế độ thông minh được khuyến nghị để tiết kiệm tài nguyên.
+
+\subsection{Xây dựng giao diện người dùng}
+Giao diện người dùng được phát triển dựa trên nền Raspberry Pi 5 nhằm cung cấp một môi trường tương tác trực quan để vận hành hệ thống điểm danh gương mặt, hỗ trợ ba chức năng chính: nhận diện theo thời gian thực, nhập liệu người dùng mới, và hiển thị dữ liệu điểm danh. Hệ thống này được thiết kế với bố cục đồ họa tối ưu hóa cho màn hình cảm ứng bằng thư viện Tkinter, sử dụng cơ chế đa luồng để đảm bảo hiệu suất, và tích hợp các tính năng như phát âm thanh cùng quản lý webcam tập trung bằng OpenCV, phù hợp với môi trường nhúng có tài nguyên hạn chế.
+
+Hệ thống giao diện được xây dựng dựa trên một khung chứa chính từ Tkinter, tổ chức ba khu vực tương ứng với các chức năng khác nhau: khu vực nhận diện, khu vực nhập liệu, và khu vực hiển thị dữ liệu. Mỗi khu vực được sắp xếp theo lưới với các thành phần như nhãn hiển thị, nút điều khiển, khung hình ảnh, và vùng ghi chú, được thiết kế để hiển thị trên màn hình có độ phân giải 1024x600 pixel. Một cơ chế quản lý tài nguyên webcam được áp dụng bằng khóa đồng bộ, đảm bảo chỉ một khu vực sử dụng webcam tại một thời điểm, trong khi các tác vụ nặng như cập nhật hình ảnh và nhận diện được xử lý riêng biệt bằng hàng đợi từ queue để tránh gián đoạn.
+
+Khu vực nhận diện được thiết kế để theo dõi gương mặt liên tục với sự hỗ trợ của một cảm biến PIR, kích hoạt quá trình ghi hình khi phát hiện hoạt động. Phần hiển thị hình ảnh từ thiết bị webcam được đặt trong một khung cố định 640x480 pixel, cho thấy khung hình trực tiếp kèm thông tin tốc độ xử lý bằng OpenCV, phản ánh hiệu suất của hệ thống. Khu vực bên cạnh hiển thị danh sách gương mặt đã nhận diện trong một khung cuộn, với mỗi gương mặt được thể hiện bằng ảnh nhỏ 90x90 pixel kèm thông tin tên, thời gian phát hiện, và mức độ tin cậy.
+
+Quá trình nhận diện được thực hiện bằng cách xử lý từng khung hình từ webcam trong một tác vụ riêng, sử dụng dữ liệu mô hình từ file huấn luyện để xác định danh tính. Khi phát hiện gương mặt mới, danh sách được cập nhật và một thông báo âm thanh được phát chỉ khi tên chưa được ghi nhận trước đó. Cảm biến PIR được tích hợp để tiết kiệm năng lượng, tạm dừng ghi hình sau 30 giây không hoạt động và phát thông báo âm thanh một lần duy nhất khi chuyển sang trạng thái chờ.
+
+Khu vực nhập liệu được thiết kế để hỗ trợ thêm dữ liệu gương mặt mới vào hệ thống. Phần hiển thị hình ảnh từ webcam được cắt theo tỷ lệ 3:4 (270x360 pixel) bằng OpenCV, cho phép người dùng ghi lại 10 ảnh liên tiếp, với mỗi ảnh được lưu tạm thời và hiển thị dưới dạng ảnh nhỏ trong một khung cuộn. 
+
+Quá trình ghi hình được thực hiện riêng bằng đa luồng để giữ giao diện phản hồi tốt, trong khi người dùng có thể nhập tên bằng ô nhập liệu và sử dụng bàn phím ảo trên màn hình cảm ứng từ Tkinter. Nút lưu ảnh kích hoạt quá trình kiểm tra và lưu trữ ảnh vào thư mục của người dùng, cập nhật cơ sở dữ liệu SQLite nếu thông tin khớp với người dùng hiện có hoặc tạo mới nếu là người dùng chưa đăng ký. Nút huấn luyện kích hoạt một tiến trình cập nhật mô hình nhận diện bằng chương trình huấn luyện với các ảnh mới của người dùng được thêm vào.
+
+Khu vực hiển thị dữ liệu được thiết kế để trình bày lịch sử điểm danh, lấy thông tin từ trang dữ liệu điểm danh trên web của hệ thống thông qua kết nối HTTPS. Dữ liệu được sắp xếp trong một vùng cuộn với các cột như thời gian, thông tin chi tiết, loại bản ghi, và mức độ tin cậy, được định dạng bằng phông chữ cố định từ Tkinter. Hệ thống tự động làm mới thông tin khi yêu cầu, với cơ chế thử lại nếu nguồn dữ liệu chưa sẵn sàng và ghi lại thông báo lỗi nếu xảy ra sự cố. Vùng ghi chú ở dưới cùng theo dõi tiến trình hoạt động, hỗ trợ cuộn bằng cảm ứng để người dùng theo dõi chi tiết.
+
+\subsection{Xây dựng ứng dụng web quản lý điểm danh}
+Ứng dụng web quản lý điểm danh được phát triển trên nền tảng Raspberry Pi 5, tận dụng framework web Flask để cung cấp các chức năng quản lý dữ liệu điểm danh, tạo mã QR cho khách tham dự, và hỗ trợ tương tác qua giao diện web. 
+
+Hệ thống này được thiết kế với các route xử lý yêu cầu cho các tác vụ khác nhau, tích hợp với Google Sheets để lưu trữ thông tin, và hỗ trợ gửi email chứa mã QR, nhằm nâng cao tính tiện lợi và bảo mật trong quản lý dữ liệu. Quá trình hoạt động được tối ưu hóa cho môi trường nhúng, với cơ chế xác thực người dùng và xử lý lỗi được tích hợp chặt chẽ để đảm bảo độ tin cậy.
+\begin{figure}[H]
+	\begin{center}
+		\includegraphics[scale=0.3]{web1.png}
+		\caption{Giao diện chính của web} \label{fi:3-6} 
+	\end{center}
+\end{figure}
+Hình 3.6 minh họa giao diện web tại route chính, có menu các tùy chọn như đăng nhập, thêm dữ liệu gương mặt và xem dữ liệu điểm danh. Để mở rộng khả năng truy cập từ bên ngoài mạng cục bộ của Raspberry Pi 5, hệ thống tích hợp một công cụ tạo tunnel ngược, cho phép ánh xạ cổng cục bộ sang một địa chỉ công cộng. 
+
+Quá trình này bao gồm việc dừng các kết nối hiện có, khởi động một tunnel với cấu hình cụ thể, và lấy địa chỉ URL công cộng thông qua một API nội bộ với tối đa ba lần thử lại nếu kết nối thất bại. Một cơ chế dọn dẹp được đăng ký để đảm bảo tất cả các tunnel được dừng khi ứng dụng kết thúc, tránh chiếm dụng tài nguyên mạng.
+
+Hệ thống triển khai một cơ chế kiểm tra danh tính, yêu cầu người dùng cung cấp thông tin đăng nhập trước khi truy cập các chức năng nhạy cảm. Quá trình này so sánh thông tin nhập vào với dữ liệu lưu trữ trong cơ sở dữ liệu cục bộ, thiết lập trạng thái phiên nếu thành công, và lưu trữ các thông tin như mã định danh người dùng, tên đăng nhập, và họ tên đầy đủ. Một route riêng được cung cấp để cho phép người dùng thoát phiên thủ công, xóa trạng thái đăng nhập khỏi hệ thống.
+
+Thêm dữ liệu nhận diện gương mặt bằng một route xử lý yêu cầu từ giao diện web, người dùng đăng nhập chụp ảnh, hệ thống nhận dữ liệu ảnh dưới dạng mã hóa và thực hiện nhận diện gương mặt bằng file dữ liệu gương mặt đã được tạo ở chương trình huấn luyện, và tiến hành so sánh. Nếu độ tin cậy đủ cao và khớp với thông tin người dùng, ảnh được lưu vào thư mục lưu trữ với tên file bao gồm thời gian cụ thể, đồng thời cập nhật thông tin vào cơ sở dữ liệu.
+
+Một route khác sử dụng dữ liệu điểm danh từ Google Sheets API tiến hành đọc trang dữ liệu và đưa dữ liệu trình bày ở trang web dữ liệu điểm danh, người dùng có thể truy cập và xem dữ liệu điểm danh khi cần thiết.
+\begin{figure}[H]
+	\begin{center}
+		\includegraphics[scale=0.3]{webqr.jpg}
+		\caption{Giao diện tạo mã QR} \label{fi:3-7} 
+	\end{center}
+\end{figure}
+Hình 3.7 trình bày giao diện tại route đăng ký khách, cho phép nhập thông tin và hiển thị mã QR. Trang web tạo và gửi mã QR cho khách tham dự bằng một route xử lý yêu cầu tạo mã QR dựa trên thông tin người dùng như tên, email, và chi tiết bổ sung, sử dụng mã  QR với kích thước lớn để khi điểm danh hệ thống dễ đọc, có hỗ trợ ngôn ngữ tiếng Việt với các thông tin người dùng nhập.
+
+Dữ liệu này được nhúng vào giao diện web dưới dạng mã hóa chuỗi, đồng thời được gửi qua email đến địa chỉ người dùng bằng giao thức bảo mật SMTP với nội dung bao gồm văn bản và file ảnh đính kèm. Nếu quá trình gửi thất bại, hệ thống ghi nhận lỗi và hiển thị thông báo trên giao diện để người dùng biết.
+\subsection{Xây dựng hệ thống nhận diện theo thời gian thực}
+Hệ thống nhận diện theo thời gian thực được phát triển trên nền Raspberry Pi 5 nhằm cung cấp khả năng phát hiện, xác minh, và ghi nhận danh tính gương mặt cũng như mã QR một cách liên tục, tích hợp với cảm biến chuyển động để tối ưu hóa hiệu suất. Hệ thống này được thiết kế với cơ chế chống giả mạo sử dụng mô hình MiniFASNetV2, quản lý dữ liệu offline và đồng bộ hóa với Google Sheets thông qua thư viện gspread, đảm bảo hoạt động ổn định trong môi trường nhúng có tài nguyên hạn chế. Các quy trình được tối ưu hóa để xử lý khung hình nhanh chóng với sự hỗ trợ của OpenCV và Pyzbar.
+\begin{figure}[H]
+	\begin{center}
+		\includegraphics[scale=0.16]{luudonhandien.jpg}
+		\caption{Lưu đồ thuật toán nhận diện gương mặt} \label{fi:3-8} 
+	\end{center}
+\end{figure}
+Hình 3.8 là lưu đồ thuật toán của lớp nhận diện gương mặt trong hệ thống. Quá trình bắt đầu bằng việc sử dụng thư viện MTCNN để phát hiện các vùng gương mặt trong khung hình từ webcam, loại bỏ các vùng có kích thước nhỏ hoặc tọa độ không hợp lệ để giảm tải xử lý. Mỗi vùng được đánh giá tính chân thực bằng mô hình MiniFASNetV2, phân loại gương mặt là thật hoặc giả dựa trên ngưỡng xác suất, với thông báo âm thanh phát khi phát hiện giả mạo rõ ràng.
+
+Nếu gương mặt được xác nhận là thật, dữ liệu hình ảnh được chuẩn hóa về kích thước 160x160 pixel bằng OpenCV và chuyển đổi thành vector đặc trưng, sau đó so sánh với cơ sở dữ liệu huấn luyện bằng độ đo tương đồng co-sin. Các vector tọa độ gương mặt sau xử lý có được trình bày ở hình 3.9.
+\begin{figure}[H]
+	\begin{center}
+		\includegraphics[scale=0.2]{landmarked_face.jpg}
+		\caption{Các tọa độ vector gương mặt} \label{fi:3-9} 
+	\end{center}
+\end{figure}
+Khi độ tương đồng vượt ngưỡng 0.65, hệ thống xác định danh tính và ghi nhận điểm danh nếu chưa trùng lặp, phát thông báo âm thanh cho tên người dùng và cập nhật dữ liệu lên Google Sheets hoặc lưu trữ vào dữ liệu điểm danh ngoại tuyến trên bộ nhớ và tự đồng bộ khi trực tuyến. Hình 3.10 là một ví dụ nhận diện dựa trên mẫu đã huấn luyện, quá trình nhận diện thành công gương mặt.
+\begin{figure}[H]
+	\begin{center}
+		\includegraphics[scale=0.2]{box.jpg}
+		\caption{Nhận diện thành công gương mặt} \label{fi:3-10} 
+	\end{center}
+\end{figure}
+Trường hợp không nhận diện được, thông báo âm thanh chỉ được phát nếu độ tương đồng dưới 0.5, tránh đọc kết quả cho mọi trường hợp làm hệ thống trở nên quá ồn khi gương mặt chưa ở góc nhận diện tốt. Các trường hợp nhận diện trùng lặp, hệ thống sẽ thông báo bằng âm thanh để người dùng đã điểm danh biết được.  
+
+\begin{figure}[H]
+	\begin{center}
+		\includegraphics[scale=0.65]{qr.jpg}
+		\caption{Đọc dữ liệu từ mã QR} \label{fi:3-11} 
+	\end{center}
+\end{figure}
+Hệ thống chuyển đổi khung hình sang thang độ xám bằng OpenCV để tăng hiệu quả quét mã QR, sử dụng Pyzbar để phát hiện và giải mã các mã có trong hình ảnh. Dữ liệu từ mã QR được kiểm tra trùng lặp, ghi nhận điểm danh nếu là mã mới, bỏ qua mã đã được giải mã rồi. Hình 3.11 là trường hợp đọc dữ liệu mã QR thành công của hệ thống cho khách mời nhập tên, email và thông tin lên trang web của hệ thống.
+
+Cảm biến PIR phát hiện chuyển động được tích hợp thông qua thư viện gpiod để kích hoạt webcam khi phát hiện hoạt động, tạm dừng thiết bị sau 10 giây không hoạt động để tiết kiệm năng lượng. Hệ thống điều chỉnh tốc độ xử lý khung hình để giảm tải CPU, chỉ xử lý 5-10 khung mỗi giây và truyền khung gốc đến giao diện bằng hàng đợi queue để duy trì trải nghiệm mượt mà. Một cơ chế thu hồi tài nguyên được áp dụng khi dừng, đảm bảo giải phóng webcam, hệ thống được tối ưu hoàn toàn.
+
+Dữ liệu điểm danh được lưu trữ cục bộ khi mất kết nối với Google Sheets, với cơ chế đọc và ghi bằng thư viện json để duy trì tính toàn vẹn. Khi kết nối khôi phục, dữ liệu offline được đồng bộ hóa từng mục lên Google Sheets bằng gspread. Hệ thống ghi log chi tiết cho mọi thao tác, từ khởi tạo đến xử lý lỗi, hỗ trợ phân tích và cải tiến trong môi trường thực tế.
+\section{Thiết kế mô hình và mạch điện}
+\begin{figure}[H]
+	\begin{center}
+		\includegraphics[scale=0.7,]{mohinh.png}
+		\caption{Mô hình của vỏ 3D hệ thống} \label{fi:3-12} 
+	\end{center}
+\end{figure}
+Hình 3.12 là mô hình thiết kế 3D của hộp đựng màn hình LCD 7 inch và toàn bộ phần cứng hệ thống khác. Hộp đựng giúp hệ thống gọn gàng, tăng tính linh động với các không gian hở hỗ trợ kết nối dây và các thiết bị ngoài cho hệ thống, mặt sau hộp đựng có hệ thống lỗ tản nhiệt các phần cứng hoạt động ổn định.
+\begin{figure}[H]
+	\begin{center}
+		\includegraphics[scale=0.7]{mach.png}
+		\caption{Mạch PCB hệ thống} \label{fi:3-13} 
+	\end{center}
+\end{figure}
+Hệ thống có sử dụng mạch chuyển nguồn tự động được thiết kế bằng phần mềm Proteus, cùng với mạch ra chân cho Raspberry Pi 5 thuận tiện cho việc kết nối với các cảm biến và model, giảm các dây kết nối thiếu chắc chắn. Mạch được thiết kế nhỏ gọn để giảm chiếm dụng không gian khác trong hộp đựng. Hình 3.13 là mạch PCB của 2 mạch được dùng trong hệ thống.
+\section{Huấn luyện và thử nghiệm}
+Quy trình huấn luyện và thử nghiệm được sử dụng đảm bảo hệ thống đạt hiệu suất mong muốn. Để huấn luyện, hệ thống đã thu thập ít nhất 10 ảnh gương mặt cho mỗi người dùng, thực hiện tiền xử lý (căn chỉnh, chuẩn hóa ánh sáng) và sử dụng FaceNet để tạo cơ sở dữ liệu embedding 512 chiều. Quá trình này được thực hiện hoàn toàn trên Raspberry Pi 5 để kiểm tra hiệu năng tổng thể của hệ thống. Trong giai đoạn thử nghiệm, hệ thống đã được đánh giá trong các điều kiện ánh sáng khác nhau, đảm bảo được độ chính xác nhận diện.
+\chapter{Kết quả thực nghiệm}
+\section{Kết quả thiết kế hệ thống}
+Sau quá trình nghiên cứu, thiết kế và triển khai, hệ thống điểm danh gương mặt dựa trên Raspberry Pi 5 đã được hoàn thiện, bao gồm cả phần cứng và phần mềm, đáp ứng các yêu cầu kỹ thuật được đề ra trong Chương 1. Hệ thống bao gồm các thành phần chính như camera USB để thu thập hình ảnh, cảm biến PIR HC-SR501 để phát hiện chuyển động, và Raspberry Pi 5 làm trung tâm xử lý của hệ thống.
+\thispagestyle{fancy}
+\subsection{Kết quả thiết kế mạch điện}
+Mạch điện được thiết kế nhỏ gọn và lắp đặt trong hệ thống, ngõ vào mạch chuyển nguồn tự động được kết nối với nguồn pin và nguồn ngoài adapter, ngõ ra được kết nối với mạch giảm áp XY-3606T để tiến hành hạ áp xuống 5V 5A cho Raspberry Pi 5. Mạch ra chân cho Raspberry Pi 5 được kết nối trực tiếp với mạch DAC MAX98357, và hàng rào đực 3 chân thuận tiện kết nối với cảm biến PIR HC-SR501. 
+
+Mạch sử dụng công tắc 3 chiều để điều chỉnh cấp nguồn cho hệ thống, ở chế độ 1 mạch sẽ dùng chuyển nguồn tự động không sạc, hệ thống sẽ tự khởi động khi có nguồn adapter hoặc nguồn pin, tự khôi phục nguồn nếu mất nguồn adapter, chế độ 2 là mạch chỉ sử dụng nguồn ngoài, nguồn pin bị ngắt không được sử dụng, chế độ 3 hệ thống cho phép sạc ở cổng DC thứ 2, nguồn adapter vẫn có thể cấp điện cho hệ thống song song đó, pin được sạc ở 1 cổng khác tác biệt 2 tác vụ, hạn chế trường hợp vừa sạc vừa dùng, đảm bảo an toàn cháy nổ cho hệ thống. 
+
+Các phần cứng hệ thống được xắp xếp bên trong hộp đựng trên 1 mặt phẳng bằng chất liệu mi-ca để cố định tăng sự chắc chắn cho hệ thống, dễ dàng nhìn thấy ở hình 4.1.
+\begin{figure}[H]
+	\begin{center}
+		\includegraphics[scale=0.2]{machthat.jpg}
+		\caption{Phía trong hộp đựng} \label{fi:4-1} 
+	\end{center}
+\end{figure}
+\subsection{Kết quả thiết kế mô hình}
+Mô hình hoàn thiện được trình bày ở hình 4.2, mặt trước của hộp đựng dùng để gắn màn hình LCD 7 inch, webcam được gắn ở trên nóc của hộp, 2 bên của mô hình là các dây nối được để hở nhằm mục đích thuận tiện kết nối với các thiết bị ngoại vi. Cảm biến PIR HC-SR501 được chứa trong 1 hộp đựng có chân đỡ gắn cùng hàng với webcam dễ dàng xoay hoặc gấp gọn khi cần di chuyển hệ thống.
+
+ Mô hình có vài nhược điểm là những dây kết nối HDMI, USB Webcam và dây truyền tín hiệu cảm ứng màn hình thường là dây cỡ lớn và khá dài, khi muốn các dây không bị hở ra ngoài gấp gọn trong hộp đựng gây xấu cấu trúc bên trong hộp và tốn diện tích bên trong hộp. Khối pin được xếp riêng biệt quấn cách điện 2 lớp để bảo vệ hệ thống nếu có rò rỉ hay chập cháy. Dây cấp nguồn ngoài được thiết kế thuận tiện khi đóng hộp vẫn cắm được nguồn cho hệ thống. Mạch loa xếp phía sau các lỗ thông gió thuận tiện phát âm thanh ra ngoài thông báo cho hệ thống nhận diện gương mặt.
+\begin{figure}[H]
+	\begin{center}
+		\includegraphics[scale=0.2]{mohinhthat.jpg}
+		\caption{Mô hình hệ thống hoàn thiện} \label{fi:4-2} 
+	\end{center}
+\end{figure}
+\subsection{Tổng kết thiết kế hệ thống}
+Hệ thống khởi động và các phần cứng được kết nối và khởi động thành công, mạch chuyển nguồn tự động hoàn thành nhiệm vụ giữ hệ thống được còn khởi động khi mất nguồn adapter trong lúc hệ thống đang hoạt động, cảm biến PIR phát hiện được người, loa đọc được kết quả nhận diện thành công, màn hình LCD hiện đầy đủ GUI trên màn hình, hỗ trợ cảm ứng đầy đủ, hộp đựng chứa đầy đủ được các phần cứng và dây kết nối bên trong đảm bảo tính linh động khi hệ thông cần di chuyển qua nhiều khu vực hoạt động.
+\section{Kết quả vận hành hệ thống thực tế}
+Kết quả vận hành hệ thống bao gồm các kết quả của việc huấn luyện dữ liệu gương mặt, nơi các hình ảnh gương mặt mà hệ thống thu thập được qua trang web của hệ thống và giao diện GUI có được. Sau đó là hệ thống phát hiện và nhận diện gương mặt, cốt lõi của hệ thống, tính năng chống giả mạo cũng được kiểm tra qua nhiều lần thử nghiệm và kết quả đọc mã QR và nhận tín hiệu cảm biến PIR được tích hợp trong hệ thống.
+\subsection{Hiển thị giao diện người dùng}
+\begin{figure}[H]
+	\begin{center}
+		\includegraphics[scale=0.2]{final.jpg}
+		\caption{Giao diện GUI hiện thị trên hệ thống} \label{fi:4-3} 
+	\end{center}
+\end{figure}
+Hình 4.3 là giao diện GUI hiển thị khi khởi động trên mô hình hoàn thiện. Trên giao diện GUI, các cửa sổ và nút bấm hiển thị đầy đủ, ở cửa sổ thêm người mới, gương mặt trên webcam được nhận diện và điền tên tự động thành công, các ảnh được chụp và thêm vào hệ thống tự động, dữ liệu database được cập nhật cùng lúc. 
+
+Ở giao diện dữ liệu điểm danh, các dữ liệu từ trang web cũng được hiển thị thành công lên GUI, dữ liệu được làm mới tự động khi vào và khi bấm vào làm mới dữ liệu thủ công. Luồng nhận diện được khởi động bằng nút bấm trên màn hình thành công, kết quả nhận diện đều được lưu lại vào khung gương mặt đã nhận diện, khung webcam không bị giật lag khi hệ thống đang chạy phát hiện và nhận diện, toàn bộ thông tin kết quả vận hành của 3 cửa sổ được ghi vào khung log, người dùng có thể kiểm tra vuốt để xem lại log hệ thống.
+\subsection{Khả năng huấn luyện dữ liệu gương mặt cho hệ thống}
+Chương trình huấn luyện dữ liệu nhận diện hoạt động thành công khi kích hoạt trên giao diện người dùng GUI, các tiến độ được trình bày rõ ràng, thời gian huấn luyện được tính toán và hiển thị thành công, kết quả gương mặt được cắt và xử lý đều được ghi lại dữ liệu thành công. Model nhận diện được xử lý và lưu thành công sau khi chạy huấn luyện phù hợp cho hệ thống khởi động nhận diện gương mặt. Hình 4.3 là kết quả của huấn luyện dữ liệu gương mặt từ các hình ảnh của nhiều người dùng trong hệ thống.
+\begin{figure}[H]
+	\begin{center}
+		\includegraphics[scale=0.9]{ketquatrain.png}
+		\caption{Dữ liệu gương mặt được huấn luyện thành công} \label{fi:4-4} 
+		\addtocontents{lof}{\protect\newpage}
+	\end{center}
+\end{figure}
+
+\subsection{Khả năng phát hiện và nhận diện gương mặt}
+Hình 4.5 là giao diện hệ thống hiên ra khi nhận diện thành công, gương mặt được nhận diện và tên được liệt kê rõ trong khung gương mặt đã nhận diện. Tất cả gương mặt được phát hiện đều được nhận diện thành công, khi nhận diện trùng người đều bỏ qua và gửi thông báo đến loa để thông báo người dùng đã được nhận diện. Thông tin gương mặt được lưu vào Google Sheets thành công.
+\begin{figure}[H]
+	\begin{center}
+		\includegraphics[scale=0.5]{nhandien.png}
+		\caption{Giao diện kết quả nhận diện gương mặt thành công} \label{fi:4-5} 
+	\end{center}
+\end{figure}
+Mã QR được phát hiện và giải mã gửi thông tin vào Google Sheets, khi không phát hiện chuyển động trong 30 giây webcam được tắt, tất cả luồng phát hiện, chống giả mạo, nhận diện đều được ngưng, khi có chuyển động hệ thống khởi động lại thành công.
+\subsection{Khả năng ghi dữ liệu lên Google Sheets}
+Dữ liệu điểm danh từ lần chạy thử đầu tiên đã được lưu vào Google Sheets với 1 bản ghi cho một người, chỉ ghi lại 1 thông tin gương mặt của 1 người trong 1 lần khởi động, khi hệ thông hoạt động ở chế độ ngoại tuyến, kết quả nhận diện vẫn được lưu lại trên bộ nhớ của hệ thống, khi kết nối mạng được khôi phục chúng tự động đồng bộ hóa thành công với Google Sheets trong 3 giây, tính năng hoạt động ổn định, đảm bảo không bị mất dữ liệu. Bảng 4.1 là kết quả nhận diện được ghi thành công vào Google Sheets.
+
+Toàn bộ thông tin cần thiết của kết quả điểm danh đều được ghi thành công bao gồm ngày giờ điểm danh, tên hoặc thông tin của mã QR, có lưu độ tin cậy của kết quả điểm danh thuận tiện cho việc kiểm tra hoạt động của hệ thống.
+\begin{table}[H]
+	\centering
+	\caption{Kết quả điểm danh được lưu lại trên Google Sheets}
+\begin{tabular}{|l|l|l|l|}
+	\hline
+	\textbf{Ngày/ giờ}  & \textbf{Thông tin} & \textbf{Loại} & \textbf{Độ tin cậy} \\ \hline
+	2025-07-05 16:22:10 & linh               & FACE          & 85.2 \%             \\ \hline
+	2025-07-05 16:22:50 & linh               & FACE          & 85.6 \%             \\ \hline
+	2025-07-05 21:08:38 & linh               & FACE          & 74.6 \%             \\ \hline
+	2025-07-05 21:09:25 & linh               & FACE          & 78.2 \%             \\ \hline
+	2025-07-05 21:18:42 & linh               & FACE          & 79.3 \%             \\ \hline
+	2025-07-05 21:31:45 & linh               & FACE          & 84.6 \%             \\ \hline
+	2025-07-05 23:15:06 & linh               & FACE          & 79.3 \%             \\ \hline
+	2025-07-06 00:30:49 & linh               & FACE          & 80.7 \%             \\ \hline
+	2025-07-06 00:31:08 & linh               & FACE          & 84.6 \%             \\ \hline
+	2025-07-06 02:29:06 & linh               & FACE          & 78.5 \%             \\ \hline
+	2025-07-06 10:30:52 & linh               & FACE          & 81.7 \%             \\ \hline
+	2025-07-06 14:14:09 & linh               & FACE          & 83.4 \%             \\ \hline
+\end{tabular}
+	\label{tab:luudulieu}
+\end{table}
+\subsection{Khả năng chống giả mạo trong môi trường thực tế}
+\begin{table}[H]
+	\centering
+	\caption{Kết quả thử nghiệm chống giả mạo}
+	\begin{tabular}{|l|c|c|}
+		\hline
+		\multicolumn{1}{|c|}{\textbf{Gương mặt}} & \textbf{Lần} & \textbf{Kết quả} \\ \hline
+		Giả mạo bằng ảnh                         & 1            & Thật             \\ \hline
+		Giả mạo bằng ảnh                         & 2            & Giả             \\ \hline
+		Mặt thật                                 & 3            & Thật             \\ \hline
+		Mặt thật                                 & 4            & Thật             \\ \hline
+		Giả mạo bằng vi-deo                      & 5            & Giả             \\ \hline
+		Giả mạo bằng vi-deo                      & 6            & Giả             \\ \hline
+		Giả mạo bằng vi-deo                      & 7            & Thật             \\ \hline
+		Giả mạo bằng vi-deo                      & 8            & Giả             \\ \hline
+		Mặt thật                                 & 9            & Thật             \\ \hline
+		Mặt thật                                 & 10           & Thật             \\ \hline
+	\end{tabular}
+	\label{tab:chonggiamao}
+\end{table}
+Hệ thống hoàn thiện phát hiện giả mạo 1 cách hoàn hảo đến 90\% trong 10 lần thử nghiệm biểu diễn ở bảng 4.2 với gương mặt thật và 2 phương pháp giả mạo quen thuộc thường thấy là bằng ảnh và vi-deo hiện qua màn hình điện thoại, khi màn hình điện thoại dùng ảnh để kiểm tra giả mạo, tỉ lệ 100\% sẽ phát hiện được giả mạo ở mọi góc gần hoặc xa webcam, mô hình hoạt động hoàn hảo ở thử thách bằng hình ảnh, tuy nhiên khi sử dụng vi-deo, ở các giây đầu với các gương mặt đã được huấn luyện trên hệ thống, mô hình phát hiện giả mạo hoạt động tốt khi gương mặt ở khoảng cách xa, khi lại gần hệ thống cho kết quả 1 thật và 1 giả, khi lặp quy trình kết quả cho khá giống nhau.
+
+Gương mặt giả hiện qua điện thoại sẽ thường bị bỏ qua khi không vượt qua được mô hình phát hiện và nếu phát hiện được gương mặt mô hình chống giả mạo sẽ lập tức loại bỏ được gương mặt đó. Kết quả của việc chống giả mạo trong nhận diện được đã hoạt động tốt. Với các điều kiện thử nghiệm phức tạp bằng mặt nạ hoặc vi-deo 3D sẽ có thể tạo nên khác biệt tuy nhiên đây là hệ thống điểm danh đơn giản dành cho các môi trường phổ thông, thường gặp nên tính bảo mật có thể giảm bớt không ảnh hưởng tới chất lượng của hệ thống điểm danh tự động bằng nhận diện gương mặt.
+\subsection{Hiệu suất hoạt động của hệ thống trong môi trường thực tế}
+Độ chính xác nhận diện đạt 85\% trong điều kiện ánh sáng tự nhiên, giảm còn 70\% khi ánh sáng yếu. Tốc độ xử lý khung hình trên Raspberry Pi 5 là 29-30 FPS, với độ trễ trung bình 2 giây từ khi phát hiện chuyển động đến khi ghi nhận điểm danh, phù hợp với yêu cầu thời gian thực. Bảng 4.3 là kết quả kiểm tra hiệu suất sau khi đưa hệ thống vào vận hành thực tế.
+\begin{table}[H]
+	\centering
+		\caption{Bảng số liệu hiệu suất CPU và RAM khi vận hành Raspberry Pi 5}
+	\begin{tabular}{|c|l|l|l|l|l|l|l|l|l|l|l|l|}
+		\hline
+		\textbf{Thời gian (giây)} & 0  & 5  & 10 & 15 & 20 & 25 & 30 & 35 & 40 & 45 & 50 & 55 \\ \hline
+		\textbf{CPU (\%)}          & 18 & 34 & 45 & 50 & 60 & 67 & 70 & 73 & 76 & 75 & 74 & 72 \\ \hline
+		\textbf{RAM (\%)}          & 22 & 28 & 35 & 42 & 49 & 52 & 54 & 56 & 58 & 59 & 59 & 60 \\ \hline
+	\end{tabular}
+	\label{tab:hieusuat}
+\end{table}
+Hình 4.6 là biểu đồ trực quan được vẽ từ bảng số liệu hiệu suất, dữ liệu có được sau khi khởi động hệ thống thử nghiệm chỉ phát hiện và nhận diện khuôn mặt, để đánh đổi độ chính xác hệ thống vẫn sử dụng kết hợp Facenet và MTCNN. Dù CPU và RAM chiếm tương đối nhiều nhưng vì hệ thống ưu tiên cho kết quả điểm danh và trích xuất khuôn mặt tức thì ở mọi góc nghiêng thì sự đánh đổi là cần thiết cho hệ thống.
+\begin{figure}[H]
+	\begin{center}
+		\includegraphics[scale=0.5]{hieusuat.png}
+		\caption{Biểu đồ hiệu suất tổng thể của hệ thống} \label{fi:4-6} 
+	\end{center}
+\end{figure}
+
+\section{Một số hạn chế trong khi thi công mô hình}
+Trong quá trình thực hiện, hệ thống gặp phải một số hạn chế liên quan đến hiệu suất và điều kiện môi trường. Cụ thể, nguồn tải khi sử dụng pin sẽ gặp vấn đề khi pin giảm, hệ thông sẽ tắt vì nguồn không đảm bảo cho Raspberry Pi 5 cấp nguồn cho webcam và màn hình LCD 7 inch tốc độ xử lý khung hình giảm xuống. Khi ở điều kiện ánh sáng yếu, hệ thống sẽ tốn nhiều thời gian để xử lý đưa ra kết quả nhận diện hơn. Hiện tượng này xuất phát từ việc mô hình DeepFace phụ thuộc mạnh vào chất lượng đầu vào hình ảnh, và dữ liệu huấn luyện ban đầu chưa bao quát đủ các kịch bản ánh sáng không đồng đều.
+
+Ngoài ra, quá trình đồng bộ hóa dữ liệu với Google Sheets qua gspread gặp gián đoạn khi kết nối mạng không ổn định. Nguyên nhân là do kết nối mạng không ổn định, hệ thống mạng sẽ phụ thuộc rất nhiều khi ở nhưng khu vực sóng Wi-Fi yếu hoặc bị chặn gây bất tiện cho việc lưu kết quả và người dùng có thể kiểm tra lập tức xong khi điểm danh trên trang web dữ liệu điểm danh. Hệ thống có phương án đề phòng cho việc đọc kết quả và lưu dữ liệu cho các trường hợp trên.
+
+\chapter{Kết luận và hướng phát triển}
+\thispagestyle{fancy}
+\section{Kết luận}
+Sau quá trình nghiên cứu, triển khai và kiểm thử, hệ thống điểm danh tự động sử dụng nhận diện khuôn mặt kết hợp mã QR trên nền tảng nhúng Raspberry Pi 5 đã được xây dựng hoàn chỉnh và hoạt động ổn định. Hệ thống tích hợp các mô hình học sâu hiện đại như MTCNN để phát hiện khuôn mặt, FaceNet để trích xuất đặc trưng và MiniFASNetV2 để kiểm tra giả mạo, kết hợp với các công nghệ như Tkinter cho giao diện cục bộ, Flask để điều khiển từ xa, và Google Sheets API để lưu trữ và đồng bộ dữ liệu. Hệ thống có khả năng nhận diện khuôn mặt chính xác trong điều kiện ánh sáng và góc nhìn đa dạng, có thể phát hiện giả mạo hiệu quả qua ảnh hoặc vi-deo, và cho phép xử lý điểm danh tự động theo thời gian thực.
+
+Kết quả kiểm thử cho thấy hệ thống duy trì độ chính xác cao, tốc độ phản hồi nhanh và khả năng mở rộng tốt, đặc biệt khi vận hành trên Raspberry Pi 5 với hiệu suất CPU và RAM được tối ưu hóa. Việc tích hợp cảm biến PIR giúp tiết kiệm tài nguyên bằng cách chỉ kích hoạt hệ thống khi có chuyển động, trong khi cơ chế tạo và quét mã QR hỗ trợ nhận diện khách mời một cách linh hoạt. Tính năng đồng bộ dữ liệu với Google Sheets giúp đảm bảo khả năng quản lý từ xa và tăng cường tính minh bạch trong quá trình điểm danh. Ngoài ra, thiết kế vỏ bằng in 3D đã hỗ trợ cố định phần cứng gọn gàng, tiện lợi và sẵn sàng triển khai trong môi trường thực tế như trường học, văn phòng, cơ quan hoặc sự kiện ngoài trời.
+\section{Hướng phát triển của hệ thống}
+Mặc dù hệ thống đã đạt được các mục tiêu đề ra và có thể đưa vào ứng dụng thực tế, vẫn còn một số hướng phát triển tiềm năng có thể tiếp tục được khai thác nhằm nâng cao hiệu quả và mở rộng phạm vi ứng dụng. Trong thời gian tới, cần tập trung vào việc tối ưu hóa hiệu suất xử lý mô hình để tăng tốc độ nhận diện, đặc biệt khi hệ thống phải xử lý liên tiếp nhiều khuôn mặt trong thời gian ngắn. Việc tích hợp thêm các công nghệ tăng tốc phần cứng như Google Coral TPU hoặc Intel Neural Compute Stick là giải pháp khả thi nhằm rút ngắn thời gian xử lý mà không làm tăng đáng kể chi phí hệ thống. Ngoài ra, thay thế vi xử lý hiện tại bằng các nền tảng nhúng hiệu năng cao hơn như Nvidia Jetson Nano hoặc Xavier sẽ giúp cải thiện khả năng tính toán, cho phép triển khai các mô hình học sâu phức tạp hơn với tốc độ phản hồi tốt hơn.
+
+Một hướng phát triển đáng chú ý khác là việc nâng cấp hệ thống camera từ 2D truyền thống sang 3D có khả năng thu nhận thông tin chiều sâu, chẳng hạn như Intel RealSense hoặc Orbbec. Camera 3D không chỉ giúp tăng cường khả năng phát hiện khuôn mặt trong không gian ba chiều mà còn cải thiện đáng kể hiệu quả chống giả mạo nhờ phân biệt được vật thể 3D thực với ảnh hoặc vi-deo 2D tĩnh. Sự kết hợp giữa camera 3D và mô hình học sâu sẽ mở ra nhiều ứng dụng nâng cao trong giám sát thông minh, nhận diện hành vi hoặc phân tích vị trí người dùng trong không gian thực.
+
+Bên cạnh đó, hệ thống có thể được mở rộng theo hướng hỗ trợ đa dạng các phương thức xác thực sinh trắc học như vân tay, giọng nói hoặc võng mạc để tăng cường bảo mật. Ngoài ra, giao diện người dùng có thể được cải tiến để thân thiện và trực quan hơn, đồng thời cho phép người dùng theo dõi nhật ký điểm danh hoặc xuất báo cáo nhanh chóng. Mô hình vỏ 3D cũng cần được nghiên cứu thêm để đảm bảo độ bền cơ học, khả năng chống nước, bụi và thích hợp lắp đặt tại các khu vực công cộng hoặc ngoài trời trong thời gian dài.
+
+Việc thực hiện các hướng phát triển này không chỉ giúp hệ thống ngày càng hoàn thiện về mặt kỹ thuật mà còn tăng cường tính ứng dụng trong thực tiễn, mở ra cơ hội áp dụng trong các giải pháp giám sát thông minh và tự động hóa ở nhiều lĩnh vực khác nhau.
+%\chapter*{Tài liệu tham khảo}
+\bibliographystyle{apalike}
+\bibliography{references.bib} % Ensure you have a bibliography file
+\thispagestyle{fancy}
+% Start the appendix
+
+\appendix
+\clearpage % Start a new page
+\addtocontents{toc}{\protect\renewcommand{\protect\cftchappresnum}{\appendixname }}
+%\renewcommand{\chaptername}{PHỤ LỤC}
+%\renewcommand{\contentslabel}{PHỤ LỤC}
+%\pagenumbering{arabic}
+\renewcommand{\thepage}{{\appendixpref}-\arabic{page}}
+\setcounter{page}{1}
+
+\titleformat{\chapter}[hang]
+  {\normalfont\bfseries\centering\fontsize{14}{16}\selectfont} % Formatting for chapter titles
+  {\MakeUppercase{\appendixname} \thechapter.} % Chapter number
+  {1em} % No space between chapter number and title
+  {\normalfont\bfseries\fontsize{14}{16}\selectfont\MakeUppercase} % Title formatting to uppercase
+
+\titlecontents{chapter}
+[7.5em] % ie, width of contentslabel + 0.5em
+{\normalfont\bfseries}
+%{\bigskip}
+{\contentslabel[\MakeUppercase\appendixname~\thecontentslabel]{7em}\MakeUppercase}%\thecontentslabel
+{\hspace*{-7em}\MakeUppercase}
+{\hfill\contentspage}[\medskip]
+
+\fancypagestyle{fancy}{%
+  \fancyhf{} % Clear header and footer fields
+  \fancyhead[C]{
+  \begin{center}
+    {\bfseries\fontsize{11}{13}\selectfont \MakeUppercase{\appendixheader} \\[0.0cm]}
+    {\bfseries\fontsize{11}{13}\selectfont {{\pageprefix} {\thepage}}}
+  \end{center}
+}
+  \fancyfoot[L]{\textbf{\thesistitleText}}
+  \renewcommand{\footrulewidth}{0.5pt} % Width of the horizontal rule
+}
+\pagestyle{fancy}
+
+%\addcontentsline{toc}{chapter} % Add Appendix to the ToC
+\chapter{Phần cứng} % This will start the appendix chapters
+\thispagestyle{appendixstyle} % Apply the new style to all Appendices
+\section{Danh sách phần cứng được sử dụng}
+\begin{table}[H]
+	\centering
+	\caption{Danh sách phần cứng sử dụng}
+	\begin{tabular}{|>{\centering\arraybackslash}m{0.5cm}|>{\centering\arraybackslash}m{4cm}|m{8cm}|}
+		\hline
+		\textbf{TT} & \textbf{Tên thiết bị} & \multicolumn{1}{c|}{\textbf{Mô tả}} \\ \hline
+		1 & Raspberry Pi 5 (4GB RAM) & Trung tâm điều khiển, xử lý nhận diện gương mặt và quét mã QR.  \\ \hline
+		2 & Webcam HIKVISION DS-U02 & Chụp ảnh gương mặt và mã QR với độ phân giải tối đa là 1920×1080. \\ \hline
+		3 & Cảm biến PIR HC-SR501 & Phát hiện chuyển động để kích hoạt camera, giảm tiêu thụ năng lượng.  \\ \hline
+		4 & Màn hình Waveshare 7 inch & Hiển thị giao diện người dùng và kết quả điểm danh.  \\ \hline
+		5 & Nguồn Adapter 12V 5A & Cung cấp điện chính khi kết nối với nguồn điện lưới.  \\ \hline
+		6 & Thẻ microSD 16GB & Lưu trữ hệ điều hành, mô hình FaceNet, và dữ liệu điểm danh.  \\ \hline
+		7 & Pin 21700 LG M50LT & Nguồn điện dự phòng khi không có Adapter, dung lượng 5000 mAh/viên. \\ \hline
+		8 & Mạch hạ áp XY-3606T & Điều chỉnh điện áp từ Adapter hoặc pin xuống 5V 5A cho Raspberry Pi 5. \\ \hline
+		9 & Mạch sạc pin 3S 10A & Quản lý sạc/xả pin, bảo vệ an toàn và hiệu quả. \\ \hline
+		10 & Module DAC MAX98357A & Chuyển đổi tín hiệu âm thanh số thành analog, khuếch đại công suất 3.2W để phát thông báo điểm danh qua loa. \\ \hline
+	\end{tabular}
+	\label{tab:hardware}
+\end{table}
+
+Các thiết bị phần cứng được lựa chọn để đáp ứng hiệu suất cao, chi phí hợp lý, và khả năng tích hợp dễ dàng, được liệt kê trong Bảng A.1. Các thiết bị này đóng vai trò quan trọng trong việc thu nhận hình ảnh, phát hiện chuyển động, hiển thị giao diện, xử lý dữ liệu, và cung cấp nguồn điện linh hoạt.
+\section{Chi tiết về các phần cứng}
+Hệ thống điểm danh tự động sử dụng nhận diện gương mặt và mã QR được xây dựng dựa trên một tập hợp các thành phần phần cứng được tích hợp chặt chẽ, với Raspberry Pi 5 (4GB RAM) đóng vai trò trung tâm điều khiển. Raspberry Pi 5 được trang bị CPU ARM Cortex-A76 lõi tứ, xung nhịp lên đến 2.4 GHz, cung cấp hiệu năng xử lý mạnh mẽ cho các tác vụ tính toán phức tạp như nhận diện gương mặt (sử dụng mô hình FaceNet) và giải mã QR. Thiết bị hỗ trợ các giao thức kết nối đa dạng thông qua cổng Camera Serial Interface (CSI), USB, HDMI, và General Purpose Input/Output (GPIO - các chân vào/ra đa năng), cho phép tích hợp linh hoạt với các module ngoại vi. GPIO, một tập hợp các chân tín hiệu số, được sử dụng để giao tiếp với các cảm biến và module khác, đảm bảo khả năng điều khiển phần cứng theo thời gian thực. Thẻ microSD 16GB lưu trữ hệ điều hành Raspberry Pi OS (64-bit) cùng các tệp dữ liệu mô hình học sâu và cơ sở dữ liệu điểm danh, cung cấp không gian lưu trữ tối thiểu để đảm bảo hoạt động ổn định của hệ thống.
+
+Webcam HIKVISION DS-U02, với độ phân giải Full HD 1920×1080, đóng vai trò thu nhận hình ảnh chất lượng cao để phục vụ hai chức năng chính: nhận diện gương mặt và quét mã QR. Độ phân giải cao đảm bảo hình ảnh sắc nét, giúp cải thiện độ chính xác của thuật toán nhận diện và giải mã. Webcam kết nối qua cổng USB 2.0, hỗ trợ tốc độ truyền dữ liệu nhanh, đáp ứng yêu cầu xử lý thời gian thực của hệ thống. Để tối ưu hóa hiệu suất năng lượng, cảm biến PIR HC-SR501 (Passive Infrared Sensor - Cảm biến hồng ngoại thụ động) được sử dụng để phát hiện chuyển động trong phạm vi 7 mét với góc quét 120 độ. Cảm biến này hoạt động dựa trên nguyên lý phát hiện sự thay đổi bức xạ hồng ngoại từ cơ thể người, kích hoạt webcam chỉ khi có người xuất hiện, qua đó giảm tải xử lý cho Raspberry Pi và tiết kiệm năng lượng. Cảm biến được kết nối với Raspberry Pi qua các chân GPIO, sử dụng tín hiệu số để truyền trạng thái phát hiện chuyển động, phù hợp với yêu cầu tự động hóa của hệ thống điểm danh.
+
+Màn hình Waveshare 7 inch, hỗ trợ độ phân giải 1024×600 và giao diện cảm ứng điện dung, được sử dụng để hiển thị giao diện người dùng và kết quả điểm danh. Màn hình kết nối với Raspberry Pi qua cổng HDMI để truyền tín hiệu vi-deo và qua USB để xử lý tín hiệu cảm ứng, mang lại trải nghiệm tương tác trực quan cho người dùng, chẳng hạn như hiển thị trạng thái điểm danh hoặc giao diện nhập liệu mã QR. Nguồn Adapter 12V 5A cung cấp điện chính cho hệ thống khi kết nối với nguồn điện lưới, đảm bảo cấp nguồn ổn định cho Raspberry Pi và các thiết bị ngoại vi như màn hình và webcam. Trong trường hợp không có nguồn điện lưới, hệ thống sử dụng bộ pin 21700 LG M50LT, được mắc nối tiếp 3 viên (cấu hình 3S), cung cấp điện áp danh định 11.1V (tối đa 12.6V) và tổng dung lượng 5000 mAh mỗi viên. Bộ pin này cho phép hệ thống hoạt động liên tục trong khoảng 1 đến 2 giờ, phù hợp cho các ứng dụng tại trường học vùng sâu hoặc trong tình huống mất điện tại các môi trường công nghiệp.
+
+Để quản lý nguồn điện, mạch hạ áp XY-3606T được sử dụng nhằm điều chỉnh điện áp từ Adapter (12V) hoặc pin (11.1V-12.6V) xuống mức 5V 5A, phù hợp với yêu cầu cấp nguồn của Raspberry Pi 5. Mạch này tích hợp 4 cổng USB đầu ra, hỗ trợ cấp nguồn đồng thời cho nhiều thiết bị, đảm bảo tính ổn định và linh hoạt trong thiết kế hệ thống. Mạch sạc pin 3S 10A quản lý quá trình sạc và xả cho bộ pin 21700, tích hợp các tính năng bảo vệ như chống quá tải, ngắn mạch, và xả sâu, qua đó tăng cường độ an toàn và tuổi thọ của pin. Các cơ chế bảo vệ này hoạt động dựa trên việc giám sát dòng điện và điện áp, tự động ngắt mạch khi phát hiện bất thường, đảm bảo hệ thống hoạt động ổn định trong thời gian dài.
+
+Module DAC MAX98357A được tích hợp để cung cấp khả năng phát âm thanh chất lượng cao, hỗ trợ thông báo trạng thái điểm danh bằng giọng nói. Module được cấu hình ở chế độ mono (kết hợp kênh trái/phải), phù hợp cho thông báo giọng nói, và hỗ trợ điều chỉnh độ lợi từ 3dB đến 15dB thông qua chân GAIN. Việc tích hợp MAX98357A không chỉ tăng cường khả năng tương tác của hệ thống mà còn giảm độ phức tạp của thiết kế phần cứng, nhờ tích hợp DAC và khuếch đại trong một module duy nhất.
+
+Tất cả các thành phần phần cứng được lựa chọn và tích hợp để đảm bảo hiệu suất, độ tin cậy, và tính linh hoạt của hệ thống điểm danh. Sự kết hợp giữa khả năng xử lý mạnh mẽ của Raspberry Pi, thu nhận hình ảnh chất lượng cao, phát hiện chuyển động thông minh, hiển thị trực quan, cấp nguồn ổn định, và đầu ra âm thanh hiệu quả tạo nên một hệ thống nhúng hoàn chỉnh, đáp ứng các yêu cầu kỹ thuật và ứng dụng thực tiễn trong môi trường giáo dục và công nghiệp.
+% Another appendix chapter
+\clearpage
+\chapter{Mã chương trình}
+\textbf{Mã Code giao diện chương trình điều khiển toàn bộ hệ thống bao gồm khởi động web, nhận diện thêm dữ liệu gương mặt, huấn luyện dữ liệu nhận diện:}
+\thispagestyle{appendixstyle}
+\begin{verbatim}
+import tkinter as tk
+from tkinter import ttk, messagebox
+import threading
+import subprocess
+import time
+import queue
+import signal
+import psutil
+import os
+import sys
+import cv2
+import logging
+from .gui_config import *
+from .gui_frames import AttendanceDataFrame
+from .recognition_frame import RecognitionFrame
+from .data_entry_frame import DataEntryFrame
+class AttendanceGUI(tk.Tk):
+def __init__(self):
+super().__init__()
+self._setup_window()
+self._setup_variables()
+self._setup_ui()
+self._setup_web_app()
+def _setup_window(self):
+self.title('Hệ thống điểm danh khuôn mặt')
+self.geometry(f'{WINDOW_WIDTH}x{WINDOW_HEIGHT}')
+self.configure(bg=DARK_BG)
+self.resizable(False, False)
+def _setup_variables(self):
+self.shared_cap = None
+self.webcam_device_id = None
+self.webcam_lock = threading.Lock()
+self.web_process = None
+self.web_running = False
+self.log_queue = queue.Queue()
+signal.signal(signal.SIGINT, self.signal_handler)
+signal.signal(signal.SIGTERM, self.signal_handler)
+def _setup_ui(self):
+style = ttk.Style(self)
+style.theme_use('clam')
+style.configure('TButton', font=('Arial', 16, 'bold'), 
+padding=5, background=DARK_BTN, foreground=DARK_TEXT)
+style.map('TButton', background=[('active', DARK_BTN_HOVER)])
+style.configure('TCheckbutton', font=('Arial', 14), background=DARK_BG,
+ foreground=DARK_TEXT, indicatorcolor=DARK_ACCENT, padding=5)
+title_frame = tk.Frame(self, bg=DARK_ACCENT, height=70)
+title_frame.pack(fill='x', side='top')
+title_label = tk.Label(title_frame, text='HỆ THỐNG ĐIỂM DANH KHUÔN MẶT',
+ font=('Trebuchet MS', 22, 'bold'), fg='white', bg=DARK_ACCENT)
+title_label.pack(pady=2)
+container = tk.Frame(self, bg=DARK_BG)
+container.pack(side="top", fill="both", expand=True)
+container.grid_rowconfigure(0, weight=1)
+container.grid_columnconfigure(0, weight=1)
+self.frames = {}
+frame_classes = {'RecognitionFrame': RecognitionFrame,
+'DataEntryFrame':DataEntryFrame,'AttendanceDataFrame':AttendanceDataFrame}
+for frame_name, frame_class in frame_classes.items():
+frame = frame_class(container, self)
+self.frames[frame_name] = frame
+frame.grid(row=0, column=0, sticky="nsew")
+first_frame = self.frames['RecognitionFrame']
+first_frame.reset_state(log=False) # Set initial state correctly
+first_frame.tkraise()
+self.protocol("WM_DELETE_WINDOW", self.on_exit)
+self.update_log()
+self.attributes('-fullscreen', True)
+self.bind("<Escape>", lambda e: self.attributes("-fullscreen", False))
+def _setup_web_app(self):
+threading.Thread(target=self.start_web_app, daemon=True).start()
+def initialize_webcam(self):
+with self.webcam_lock:
+if self.shared_cap is not None:
+return True  # Webcam đã được khởi tạo
+video_devices = [0, 1, 2, 10, 20]
+for device_id in video_devices:
+try:
+self.write_log(f'[WEBCAM] Đang thử mở webcam device {device_id}...')
+cap = cv2.VideoCapture(device_id)
+if cap.isOpened():
+cap.set(cv2.CAP_PROP_FRAME_WIDTH, 640)
+cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 480)
+cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)
+self.shared_cap = cap
+self.webcam_device_id = device_id
+self.write_log(f'Đã kết nối thành công với device {device_id}.')
+return True
+else:
+cap.release()
+except Exception as e:
+self.write_log(f'Lỗi với device {device_id}: {e}')
+self.write_log('Không thể mở webcam với bất kỳ device nào.')
+return False
+def get_webcam(self):
+with self.webcam_lock:
+return self.shared_cap
+def release_webcam(self):
+with self.webcam_lock:
+if self.shared_cap:
+self.shared_cap.release()
+self.shared_cap = None
+self.webcam_device_id = None
+self.write_log('Đã giải phóng webcam.')
+def read_webcam_frame(self):
+with self.webcam_lock:
+if self.shared_cap and self.shared_cap.isOpened():
+return self.shared_cap.read()
+return False, None
+def show_frame(self, frame_name):
+current_frame_key = next((key for key, value in self.frames.items() if 
+value.winfo_ismapped()), None)
+if current_frame_key:
+current_frame_obj = self.frames[current_frame_key]
+if hasattr(current_frame_obj, 'stop_processes'):
+current_frame_obj.stop_processes()
+frame = self.frames[frame_name]
+if frame_name == 'RecognitionFrame':
+if hasattr(frame, 'reset_state'):
+frame.reset_state()
+frame.tkraise()
+if hasattr(frame, 'start_processes'):
+frame.start_processes()
+def write_log(self, msg):
+timestamp = time.strftime('%H:%M:%S')
+log_line = f'[{timestamp}] {msg}'
+self.log_queue.put(log_line)
+logging.info(msg)
+def update_log(self):
+try:
+while True: 
+msg = self.log_queue.get_nowait()
+if msg:
+for frame in self.frames.values():
+if frame.winfo_ismapped() and hasattr(frame, 'log_text'):
+frame.log_text.config(state='normal')
+frame.log_text.insert('end', msg + '\n')
+frame.log_text.see('end')
+frame.log_text.config(state='disabled')
+except queue.Empty:
+pass
+self.after(100, self.update_log)
+def start_web_app(self):
+if self.web_running:
+return
+try:
+self.write_log('Đang khởi động web app...')
+self.web_process = subprocess.Popen([
+sys.executable, 'web_app/app.py'
+], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+time.sleep(3) 
+self.web_running = True
+self.write_log('Web app đã khởi động thành công.')
+except Exception as e:
+self.write_log(f'Lỗi khởi động web app: {e}')
+self.web_running = False
+def on_exit(self):
+self.write_log('Nhận được yêu cầu thoát. Đang dọn dẹp...')
+if messagebox.askokcancel("Bạn có chắc chắn muốn thoát chương trình?"):
+for frame in self.frames.values():
+if hasattr(frame, 'stop_processes'):
+frame.stop_processes()
+if self.web_process:
+self.write_log('Đang tắt tiến trình web app...')
+try:
+self.web_process.terminate()
+self.web_process.wait(timeout=3)
+self.write_log('Web app đã được tắt thành công.')
+except subprocess.TimeoutExpired:
+self.write_log('Web app không phản hồi, buộc dừng...')
+try:
+self.web_process.kill()
+self.web_process.wait(timeout=2)
+except:
+pass
+try:
+for proc in psutil.process_iter(['pid', 'name', 'cmdline']):
+try:
+cmdline = proc.info['cmdline']
+if cmdline and any('web_app/app.py' in arg for arg in cmdline):
+proc.terminate()
+proc.wait(timeout=2)
+except (psutil.NoSuchProcess, psutil.AccessDenied, psutil.TimeoutExpired):
+pass
+except Exception as e:
+self.write_log(f'Lỗi khi tìm process web app: {e}')
+try:
+subprocess.run(['ngrok', 'stop'], capture_output=True, timeout=5)
+self.write_log('Đã tắt ngrok.')
+except:
+pass
+self.web_running = False
+self.write_log('Đã dọn dẹp xong. Tạm biệt!')
+self.destroy()
+def signal_handler(self, signum, frame):
+self.write_log(f'Nhận signal {signum}, đang tắt ứng dụng...')
+self.force_exit()
+def force_exit(self):
+try:
+for frame in self.frames.values():
+if hasattr(frame, 'stop_processes'):
+frame.stop_processes()
+if self.web_process:
+try:
+self.web_process.terminate()
+self.web_process.wait(timeout=2)
+except:
+try:
+self.web_process.kill()
+except:
+pass
+try:
+for proc in psutil.process_iter(['pid', 'name', 'cmdline']):
+try:
+cmdline = proc.info['cmdline']
+if cmdline and any('web_app/app.py' in arg for arg in cmdline):
+proc.terminate()
+proc.wait(timeout=1)
+except:
+pass
+except:
+pass
+try:
+subprocess.run(['ngrok', 'stop'], capture_output=True, timeout=3)
+except:
+pass
+except Exception as e:
+print(f"Lỗi khi tắt ứng dụng: {e}")
+finally:
+os._exit(0)
+if __name__ == '__main__':
+if sys.platform.startswith('win'):
+import multiprocessing
+multiprocessing.freeze_support()
+app = AttendanceGUI()
+app.mainloop() 
+\end{verbatim}
+\end{document}

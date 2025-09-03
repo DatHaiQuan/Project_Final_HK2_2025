@@ -1,0 +1,73 @@
+\babel@toc {english}{}\relax 
+\contentsline {chapter}{\textbf {\MakeUppercase []{Mục lục}}}{viii}{section*.1}%
+\contentsline {chapter}{\textbf {\MakeUppercase []{Danh mục hình vẽ}}}{xi}{section*.2}%
+\contentsline {chapter}{\textbf {\MakeUppercase []{Danh mục bảng biểu}}}{xiii}{section*.3}%
+\contentsline {chapter}{\numberline {1}Giới thiệu đề tài}{1}{chapter.1}%
+\contentsline {section}{\numberline {1.1}Lý do chọn đề tài}{1}{section.1.1}%
+\contentsline {section}{\numberline {1.2}Yêu cầu của đề tài và các tiêu chí kỹ thuật của sản phẩm}{2}{section.1.2}%
+\contentsline {section}{\numberline {1.3}Ý tưởng và phương pháp thực hiện}{3}{section.1.3}%
+\contentsline {section}{\numberline {1.4}Ý nghĩa khoa học và thực tiễn}{3}{section.1.4}%
+\contentsline {section}{\numberline {1.5}Giới hạn của đề tài}{4}{section.1.5}%
+\contentsline {chapter}{\numberline {2}Lý thuyết liên quan}{5}{chapter.2}%
+\contentsline {section}{\numberline {2.1}Giới thiệu về mạng CNN và ứng dụng trong nhận dạng gương mặt}{5}{section.2.1}%
+\contentsline {subsection}{\numberline {2.1.1}Cấu trúc và nguyên lý hoạt động của CNN}{5}{subsection.2.1.1}%
+\contentsline {subsection}{\numberline {2.1.2}Ứng dụng CNN trong nhận dạng gương mặt}{7}{subsection.2.1.2}%
+\contentsline {section}{\numberline {2.2}Mô hình MTCNN cho phát hiện gương mặt}{8}{section.2.2}%
+\contentsline {subsection}{\numberline {2.2.1}Nguyên lý hoạt động}{8}{subsection.2.2.1}%
+\contentsline {subsection}{\numberline {2.2.2}Hàm mất mát tổng hợp}{11}{subsection.2.2.2}%
+\contentsline {subsection}{\numberline {2.2.3}Hiệu suất}{13}{subsection.2.2.3}%
+\contentsline {section}{\numberline {2.3}Mô hình FaceNet cho nhận diện gương mặt}{13}{section.2.3}%
+\contentsline {subsection}{\numberline {2.3.1}Nguyên lý hoạt động}{14}{subsection.2.3.1}%
+\contentsline {subsection}{\numberline {2.3.2}Hàm mất mát Triplet Loss}{16}{subsection.2.3.2}%
+\contentsline {subsection}{\numberline {2.3.3}Hiệu suất}{18}{subsection.2.3.3}%
+\contentsline {section}{\numberline {2.4}Mô hình MiniFASNetV2 trong chống giả mạo gương mặt}{19}{section.2.4}%
+\contentsline {subsection}{\numberline {2.4.1}Nguyên lý hoạt động}{20}{subsection.2.4.1}%
+\contentsline {subsection}{\numberline {2.4.2}Hiệu suất}{20}{subsection.2.4.2}%
+\contentsline {section}{\numberline {2.5}Cảm biến chuyển động hồng ngoại PIR HC-SR501}{21}{section.2.5}%
+\contentsline {subsection}{\numberline {2.5.1}Nguyên lý hoạt động}{22}{subsection.2.5.1}%
+\contentsline {subsection}{\numberline {2.5.2}Hiệu suất}{23}{subsection.2.5.2}%
+\contentsline {section}{\numberline {2.6}Backend với Flask và Ngrok}{23}{section.2.6}%
+\contentsline {section}{\numberline {2.7}Mã QR}{24}{section.2.7}%
+\contentsline {chapter}{\numberline {3}Hệ thống điểm danh tự động sử dụng nhận diện gương mặt và mã QR trên Raspberry Pi 5}{27}{chapter.3}%
+\contentsline {section}{\numberline {3.1}Mục tiêu kỹ thuật và kiến trúc tổng thể}{27}{section.3.1}%
+\contentsline {section}{\numberline {3.2}Thiết kế hệ thống}{28}{section.3.2}%
+\contentsline {subsection}{\numberline {3.2.1}Sơ đồ kết nối}{28}{subsection.3.2.1}%
+\contentsline {subsection}{\numberline {3.2.2}Sơ đồ khối hệ thống}{29}{subsection.3.2.2}%
+\contentsline {subsection}{\numberline {3.2.3}Khối thu thập dữ liệu}{30}{subsection.3.2.3}%
+\contentsline {subsection}{\numberline {3.2.4}Khối xử lý và điều khiển}{30}{subsection.3.2.4}%
+\contentsline {subsection}{\numberline {3.2.5}Khối giao tiếp người dùng}{32}{subsection.3.2.5}%
+\contentsline {subsection}{\numberline {3.2.6}Khối lưu trữ dữ liệu}{32}{subsection.3.2.6}%
+\contentsline {subsection}{\numberline {3.2.7}Khối nguồn}{33}{subsection.3.2.7}%
+\contentsline {section}{\numberline {3.3}Thiết kế phần mềm}{33}{section.3.3}%
+\contentsline {subsection}{\numberline {3.3.1}Lưu đồ giải thuật hệ thống}{34}{subsection.3.3.1}%
+\contentsline {subsection}{\numberline {3.3.2}Xây dựng chương trình nhận diện gương mặt}{35}{subsection.3.3.2}%
+\contentsline {subsection}{\numberline {3.3.3}Xây dựng giao diện người dùng}{36}{subsection.3.3.3}%
+\contentsline {subsection}{\numberline {3.3.4}Xây dựng ứng dụng web quản lý điểm danh}{37}{subsection.3.3.4}%
+\contentsline {subsection}{\numberline {3.3.5}Xây dựng hệ thống nhận diện theo thời gian thực}{40}{subsection.3.3.5}%
+\contentsline {section}{\numberline {3.4}Thiết kế mô hình và mạch điện}{43}{section.3.4}%
+\contentsline {section}{\numberline {3.5}Huấn luyện và thử nghiệm}{44}{section.3.5}%
+\contentsline {chapter}{\numberline {4}Kết quả thực nghiệm}{45}{chapter.4}%
+\contentsline {section}{\numberline {4.1}Kết quả thiết kế hệ thống}{45}{section.4.1}%
+\contentsline {subsection}{\numberline {4.1.1}Kết quả thiết kế mạch điện}{45}{subsection.4.1.1}%
+\contentsline {subsection}{\numberline {4.1.2}Kết quả thiết kế mô hình}{46}{subsection.4.1.2}%
+\contentsline {subsection}{\numberline {4.1.3}Tổng kết thiết kế hệ thống}{47}{subsection.4.1.3}%
+\contentsline {section}{\numberline {4.2}Kết quả vận hành hệ thống thực tế}{48}{section.4.2}%
+\contentsline {subsection}{\numberline {4.2.1}Hiển thị giao diện người dùng}{48}{subsection.4.2.1}%
+\contentsline {subsection}{\numberline {4.2.2}Khả năng huấn luyện dữ liệu gương mặt cho hệ thống}{49}{subsection.4.2.2}%
+\contentsline {subsection}{\numberline {4.2.3}Khả năng phát hiện và nhận diện gương mặt}{49}{subsection.4.2.3}%
+\contentsline {subsection}{\numberline {4.2.4}Khả năng ghi dữ liệu lên Google Sheets}{50}{subsection.4.2.4}%
+\contentsline {subsection}{\numberline {4.2.5}Khả năng chống giả mạo trong môi trường thực tế}{51}{subsection.4.2.5}%
+\contentsline {subsection}{\numberline {4.2.6}Hiệu suất hoạt động của hệ thống trong môi trường thực tế}{52}{subsection.4.2.6}%
+\contentsline {section}{\numberline {4.3}Một số hạn chế trong khi thi công mô hình}{53}{section.4.3}%
+\contentsline {chapter}{\numberline {5}Kết luận và hướng phát triển}{54}{chapter.5}%
+\contentsline {section}{\numberline {5.1}Kết luận}{54}{section.5.1}%
+\contentsline {section}{\numberline {5.2}Hướng phát triển của hệ thống}{54}{section.5.2}%
+\contentsline {chapter}{Tài liệu tham khảo}{56}{chapter*.35}%
+\renewcommand {\cftchappresnum }{Phụ lục}
+\ttl@change@i {\@ne }{chapter}{7.5em}{\normalfont \bfseries }{\contentslabel [\MakeUppercase \appendixname ~\thecontentslabel ]{7em}\MakeUppercase }{\hspace *{-7em}\MakeUppercase }{\hfill \contentspage }\relax 
+\ttl@change@v {chapter}{}{}{\medskip }\relax 
+\contentsline {chapter}{\numberline {A}Phần cứng}{{PL}-1}{appendix.A}%
+\contentsline {section}{\numberline {A.1}Danh sách phần cứng được sử dụng}{{PL}-1}{section.A.1}%
+\contentsline {section}{\numberline {A.2}Chi tiết các phần cứng}{{PL}-2}{section.A.2}%
+\contentsline {chapter}{\numberline {B}Mã chương trình}{{PL}-3}{appendix.B}%
+\contentsfinish 

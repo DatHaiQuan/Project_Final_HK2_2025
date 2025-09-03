@@ -1,0 +1,978 @@
+Code1:
+#include <WiFi.h>
+#include <Wire.h>
+#include "MAX30100_PulseOximeter.h"
+#include <Ticker.h>
+#include <Adafruit_GFX.h>
+#include <Adafruit_SSD1306.h>
+#include <Firebase_ESP_Client.h>
+#include "addons/TokenHelper.h"
+#include "addons/RTDBHelper.h"
+#include <Adafruit_MLX90614.h> 
+
+char ssid[] = "ThanhDat";
+char pass[] = "";
+
+#define API_KEY "AIzaSyBdoNh2m7B7Ya6diI7ZeAGf_Cy5eL9b_7o"
+#define USER_EMAIL "tagvlog98@gmail.com"
+#define USER_PASSWORD "Toiladat2003"
+#define DATABASE_URL "https://project-health-monitor-99c84-default-rtdb.firebaseio.com/"
+
+FirebaseData Firebase_dataObject;
+FirebaseAuth authentication;
+FirebaseConfig config;
+
+String UID;
+String database_path;
+String spo2_path = "/SpO2";
+String temperature_path = "/bodytemperature";
+String pulse_path = "/pulse";
+FirebaseJson json;
+
+PulseOximeter pox;
+Adafruit_MLX90614 mlx = Adafruit_MLX90614(); 
+Ticker timer;
+Adafruit_SSD1306 display(128, 32, &Wire, -1);
+
+unsigned long timeS = millis();
+unsigned long previous_time = 0;
+unsigned long Delay = 180000; // 3 minutes delay
+
+float body_temperature; 
+
+#define FILTER_SIZE 10
+int heartRateBuffer[FILTER_SIZE];
+int spo2Buffer[FILTER_SIZE];
+int filterIndex = 0;
+bool bufferFilled = false;
+
+int getAverage(int *buffer) {
+  long sum = 0;
+  int n = bufferFilled ? FILTER_SIZE : filterIndex;
+  for (int i = 0; i < n; i++) {
+    sum += buffer[i];
+  }
+  return (n > 0) ? sum / n : 0;
+}
+
+void onBeatDetected() {
+  Serial.println("Beat detected!");
+}
+
+void update() {
+  pox.update();
+}
+
+void displayAll(int heartRate, int spo2, float temperature) {
+  display.clearDisplay();
+  display.setCursor(0, 0);
+  display.print("HeartR: ");
+  display.print(heartRate);
+  display.println(" bpm");
+
+  display.setCursor(0, 12);
+  display.print("SpO2: ");
+  display.print(spo2);
+  display.println(" %");
+
+  display.setCursor(0, 24);
+  display.print("Temp: ");
+  display.print(temperature, 1);  
+  display.println(" C");
+
+  display.display();
+}
+
+void setup() {
+  Serial.begin(115200);
+
+  if (!display.begin(SSD1306_SWITCHCAPVCC, 0x3C)) {
+    Serial.println("SSD1306 allocation failed");
+    for(;;);
+  }
+
+  display.clearDisplay();
+  display.setFont();            
+  display.setTextSize(1);       
+  display.setTextColor(WHITE);
+  display.setCursor(0, 10);
+  display.println("Welcome to system");
+  display.println("loading....");
+  display.display();
+  delay(2000);
+
+  if (!pox.begin()) {
+    Serial.println("FAILED");
+    for(;;);
+  }
+
+  pox.setIRLedCurrent(MAX30100_LED_CURR_27_1MA);
+  pox.setOnBeatDetectedCallback(onBeatDetected);
+  timer.attach_ms(100, update);
+
+  if (!mlx.begin()) {
+    Serial.println("Failed to initialize MLX90614!");
+    for(;;);
+  }
+
+  WiFi.begin(ssid, pass);
+  Serial.print("Connecting to WiFi ..");
+  while (WiFi.status() != WL_CONNECTED) {
+    Serial.print('.');
+    delay(1000);
+  }
+  Serial.println(WiFi.localIP());
+  Serial.println();
+
+  config.api_key = API_KEY;
+  authentication.user.email = USER_EMAIL;
+  authentication.user.password = USER_PASSWORD;
+  config.database_url = DATABASE_URL;
+  config.token_status_callback = tokenStatusCallback;
+  config.max_token_generation_retry = 5;
+  Firebase.reconnectWiFi(true);
+  Firebase_dataObject.setResponseSize(4096);
+
+  Firebase.begin(&config, &authentication);
+  Serial.println("Getting User UID...");
+  while (!Firebase.ready() || authentication.token.uid == "") {
+    Serial.print(".");
+    delay(2000);
+  }
+
+  UID = authentication.token.uid.c_str();
+  Serial.print("User UID: ");
+  Serial.println(UID);
+  database_path = "/status";
+}
+
+void loop() {
+  if (WiFi.status() == WL_CONNECTED) {
+    display.setCursor(100, 0);
+    display.print("WiFi");
+    display.display();
+  } else {
+    display.print(" ");
+  }
+  
+  if (millis() - timeS > 1000) {
+    timeS = millis();
+
+    int heartRateRaw = pox.getHeartRate();
+    int spo2Raw = pox.getSpO2();
+    body_temperature = mlx.readObjectTempC();
+
+    heartRateBuffer[filterIndex] = heartRateRaw;
+    spo2Buffer[filterIndex] = spo2Raw;
+    filterIndex++;
+    if (filterIndex >= FILTER_SIZE) {
+      filterIndex = 0;
+      bufferFilled = true;
+    }
+
+    int heartRate = getAverage(heartRateBuffer);
+    int spo2 = getAverage(spo2Buffer);
+
+    displayAll(heartRate, spo2, body_temperature);
+  }
+
+  if (Firebase.ready() &&                        
+      !Firebase.isTokenExpired() &&               
+      millis() - previous_time > Delay) {        
+
+    previous_time = millis();
+
+    json.clear();
+    json.set("SpO2",  getAverage(spo2Buffer));
+    json.set("bodytemperature",  body_temperature);
+    json.set("pulse", getAverage(heartRateBuffer));
+
+    bool ok = Firebase.RTDB.pushJSON(&Firebase_dataObject,
+                                    database_path,   
+                                    &json);          
+
+    String newKey = Firebase_dataObject.dataPath();   
+
+    Serial.printf(ok ? "push  %s\n"               
+                 : "push fail  %s\n",
+           ok ? newKey.c_str()
+              : Firebase_dataObject.errorReason().c_str());
+  }
+}
+----------------------------------
+Code 2:
+import pandas as pd
+import numpy as np
+import firebase_admin
+import matplotlib.pyplot as plt
+import seaborn as sns
+import smtplib
+import datetime
+from firebase_admin import credentials, db
+from email.mime.text import MIMEText
+from email.mime.multipart import MIMEMultipart
+import joblib  
+import time, sys, msvcrt
+
+# 1. Tai mo hinh
+model = joblib.load("C:/Users/ACER/Desktop/Training_ML_Health/data/health_prediction_model.pkl")
+
+# 2. Ket noi Firebase
+firebase_key_path = "C:/Users/ACER/Desktop/Training_ML_Health/data/project-health-monitor.json"
+if not firebase_admin._apps:
+    cred = credentials.Certificate(firebase_key_path)
+    firebase_admin.initialize_app(cred, {
+        'databaseURL': 'https://project-health-monitor-99c84-default-rtdb.firebaseio.com/'
+    })
+
+# 3. Ham gui email canh bao
+def send_email(to_email, subject, body):
+    sender_email = "tagvlog98@gmail.com"
+    sender_password = "ybhe hyay jyff tvce"
+
+    msg = MIMEMultipart()
+    msg['From'] = sender_email
+    msg['To'] = to_email
+    msg['Subject'] = subject
+    msg.attach(MIMEText(body, 'plain'))
+
+    try:
+        server = smtplib.SMTP('smtp.gmail.com', 587)
+        server.starttls()
+        server.login(sender_email, sender_password)
+        server.sendmail(sender_email, to_email, msg.as_string())
+        server.quit()
+        print(f"Email da gui den {to_email}")
+    except Exception as e:
+        print(f"Loi khi gui email: {e}")
+
+# 4. Ham xu ly du lieu tu Firebase
+def process_firebase_data(data, processed_keys):
+    print("Du lieu tu Firebase:", data)
+    if data is None:
+        print("Khong co du lieu trong Firebase.")
+        return False, processed_keys
+
+    try:
+        flattened_data = []
+        new_keys = []
+        if isinstance(data, dict):
+            for key, value in data.items():
+                if key not in processed_keys and isinstance(value, dict):
+                    if all(k in value for k in ['SpO2', 'bodytemperature', 'pulse']):
+                        flattened_data.append(value)
+                        new_keys.append(key)
+        else:
+            print("Loi: Du lieu Firebase khong phai la dictionary!")
+            return False, processed_keys
+
+        if not flattened_data:
+            print("Khong co du lieu moi de xu ly!")
+            return False, processed_keys
+
+        # Tao DataFrame 
+        df = pd.DataFrame(flattened_data)
+        print("Cac cot hien co trong DataFrame:", df.columns.tolist())
+
+        feature = ['SpO2', 'bodytemperature', 'pulse']
+        if not all(col in df.columns for col in feature):
+            print(f"Loi: DataFrame khong chua cac cot can thiet: {df.columns.tolist()}")
+            return False, processed_keys
+
+        df[feature] = df[feature].apply(pd.to_numeric, errors='coerce')
+
+        if df[feature].isnull().any().any():
+            print("Loi: Du lieu chua gia tri null sau khi chuyen doi!")
+            return False, processed_keys
+
+        # Du doan tinh trang suc khoe
+        result = model.predict(df[feature])
+        print("Ket qua giam dinh:", result)
+
+        # Luu ket qua du doan len Firebase
+        ref_result = db.reference("HealthMonitoring")
+        for index, pred in enumerate(result):
+            timestamp = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            row = df.iloc[index]
+            data = {
+                "result": int(pred),
+                "timestamp": timestamp,
+                "SpO2": float(row['SpO2']),  
+                "bodytemperature": float(row['bodytemperature']),  
+                "pulse": float(row['pulse'])  
+            }
+            ref_result.push(data)
+
+        # Gui email canh bao
+        for index, pred in enumerate(result):
+            row = df.iloc[index]
+            spo2 = row['SpO2']
+            temp = row['bodytemperature']
+            pulse = row['pulse']
+
+            if pred == 1:
+                subject = " Canh bao suc khoe"
+                body = f"""
+                Xin chao,
+
+                He thong phat hien rang nguoi dung co dau hieu suc khoe bat thuong:
+                - Nhip tim: {pulse} bpm
+                - Nhiet do co the: {temp}C
+                - Muc Oxy: {spo2}%
+
+                 **Ket qua chan doan: Nguoi nay co the dang bi benh (khong nguy hiem ngay lap tuc).**
+                
+                Vui long kiem tra tinh trang suc khoe som nhat co the.
+
+                Tran trong,
+                He thong giam sat suc khoe
+                """
+                send_email("pthanhdat17@gmail.com", subject, body)
+
+            elif pred == 2:
+                subject = " CANH BAO KHAN CAP - TINH TRANG NGUY HIEM "
+                body = f"""
+                 KHAN CAP 
+
+                He thong phat hien nguoi dung co dau hieu **NGUY HIEM**:
+                - Nhip tim: {pulse} bpm
+                - Nhiet do co the: {temp}C
+                - Muc Oxy: {spo2}%
+
+                 **Canh bao khan cap: Nguoi nay co the dang trong tinh trang nguy hiem. CAN HO TRO Y TE NGAY LAP TUC!** 
+                
+                 **Vui long lien he co so y te gan nhat hoac goi cap cuu ngay lap tuc.**
+                
+                Tran trong,
+                He thong giam sat suc khoe
+                """
+                send_email("pthanhdat17@gmail.com", subject, body)
+
+        # Cap nhat danh sach key da xu ly
+        processed_keys.extend(new_keys)
+        print(f"Da xu ly cac key: {new_keys}")
+        print(f"Tong key da xu ly: {processed_keys}")
+        return True, processed_keys
+
+    except Exception as e:
+        print(f" Loi khi xu ly du lieu: {e}")
+        return False, processed_keys
+
+# 5. Vong lap chinh 
+ref = db.reference('/status')
+processed_keys = []
+
+while True:
+    data = ref.get()
+
+    # Xu ly du lieu va cap nhat danh sach key da xu ly
+    processed, processed_keys = process_firebase_data(data, processed_keys)
+
+    print("Dang doi du lieu moi... (Nhan 'q' de thoat)")
+    for _ in range(50):
+        if msvcrt.kbhit():
+            key = msvcrt.getch().decode().lower()
+            if key == 'q':
+                print(" Thoat chuong trinh...")
+                sys.exit(0)
+        time.sleep(0.1)
+
+sys.exit(0)
+-------------------------------------
+Code 3:
+#include "esp_camera.h"
+#include "soc/soc.h"
+#include "soc/rtc_cntl_reg.h"
+#include <WiFi.h>
+#include "esp_http_server.h"
+
+// Camera AI Thinker pin config
+#define CAMERA_MODEL_AI_THINKER
+#if defined(CAMERA_MODEL_AI_THINKER)
+  #define PWDN_GPIO_NUM     32
+  #define RESET_GPIO_NUM    -1
+  #define XCLK_GPIO_NUM      0
+  #define SIOD_GPIO_NUM     26
+  #define SIOC_GPIO_NUM     27
+  #define Y9_GPIO_NUM       35
+  #define Y8_GPIO_NUM       34
+  #define Y7_GPIO_NUM       39
+  #define Y6_GPIO_NUM       36
+  #define Y5_GPIO_NUM       21
+  #define Y4_GPIO_NUM       19
+  #define Y3_GPIO_NUM       18
+  #define Y2_GPIO_NUM        5
+  #define VSYNC_GPIO_NUM    25
+  #define HREF_GPIO_NUM     23
+  #define PCLK_GPIO_NUM     22
+#else
+  #error "Camera model not selected"
+#endif
+
+// UART pins (UART0 default)
+#define UART_TX_PIN 1  // GPIO1
+#define UART_RX_PIN 3  // GPIO3
+
+// LED PWM for flash LED
+#define LED_OnBoard 4
+
+// WiFi credentials
+const char* ssid = "ThanhDat";
+const char* password = "";
+
+// PWM config for LED flash
+const int PWM_freq = 5000;
+const int ledChannel = 5;
+const int PWM_resolution = 8;
+
+#define PART_BOUNDARY "123456789000000000000987654321"
+static const char* _STREAM_CONTENT_TYPE = "multipart/x-mixed-replace;boundary=" PART_BOUNDARY;
+static const char* _STREAM_BOUNDARY = "\r\n--" PART_BOUNDARY "\r\n";
+static const char* _STREAM_PART = "Content-Type: image/jpeg\r\nContent-Length: %u\r\n\r\n";
+
+httpd_handle_t index_httpd = NULL;
+httpd_handle_t stream_httpd = NULL;
+
+static const char PROGMEM INDEX_HTML[] = R"rawliteral(
+<html>
+<head>
+  <title>CAMERA GIAM SAT</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+  <style>
+    body { font-family: Arial; text-align: center; padding-top: 10px; }
+    .button { padding: 10px; font-size: 14px; cursor: pointer; color: #fff; background-color: #4CAF50; border: none; border-radius: 15px; width: 15%; }
+    .button:hover { background-color: #3e8e41; }
+    .slider { width: 50%; }
+  </style>
+</head>
+<body>
+  <h3>CAMERA GIAM SAT</h3>
+  <img src="" id="vdstream"><br><br>
+
+  <label for="ledSlider">LED Flash Brightness</label><br>
+  <input type="range" min="0" max="20" value="0" class="slider" id="ledSlider"><br><br>
+
+  <div>
+    <button class="button" onclick="sendCmd('U')">UP</button><br><br>
+    <button class="button" onclick="sendCmd('L')">LEFT</button>
+    <button class="button" onclick="sendCmd('R')">RIGHT</button><br><br>
+    <button class="button" onclick="sendCmd('D')">DOWN</button>
+  </div>
+
+  <script>
+    window.onload = function() {
+      document.getElementById("vdstream").src = window.location.href.replace(/\/$/, '') + ":81/stream";
+    };
+    document.getElementById("ledSlider").oninput = function() {
+      let val = "S," + this.value;
+      sendCmd(val);
+    };
+    function sendCmd(cmd) {
+      var xhr = new XMLHttpRequest();
+      xhr.open("GET", "/action?go=" + cmd, true);
+      xhr.send();
+    }
+  </script>
+</body>
+</html>
+)rawliteral";
+
+static esp_err_t index_handler(httpd_req_t *req){
+  httpd_resp_set_type(req, "text/html");
+  return httpd_resp_send(req, (const char *)INDEX_HTML, strlen(INDEX_HTML));
+}
+
+static esp_err_t stream_handler(httpd_req_t *req){
+  camera_fb_t * fb = NULL;
+  esp_err_t res = ESP_OK;
+  size_t _jpg_buf_len = 0;
+  uint8_t * _jpg_buf = NULL;
+  char part_buf[64];
+
+  res = httpd_resp_set_type(req, _STREAM_CONTENT_TYPE);
+  if(res != ESP_OK) return res;
+
+  while(true){
+    fb = esp_camera_fb_get();
+    if (!fb) {
+      Serial.println("Camera capture failed");
+      res = ESP_FAIL;
+    } else {
+      if(fb->format != PIXFORMAT_JPEG){
+        bool jpeg_converted = frame2jpg(fb, 80, &_jpg_buf, &_jpg_buf_len);
+        esp_camera_fb_return(fb);
+        fb = NULL;
+        if(!jpeg_converted){
+          Serial.println("JPEG compression failed");
+          res = ESP_FAIL;
+        }
+      } else {
+        _jpg_buf_len = fb->len;
+        _jpg_buf = fb->buf;
+      }
+    }
+    if(res == ESP_OK){
+      size_t hlen = snprintf(part_buf, sizeof(part_buf), _STREAM_PART, _jpg_buf_len);
+      res = httpd_resp_send_chunk(req, part_buf, hlen);
+    }
+    if(res == ESP_OK){
+      res = httpd_resp_send_chunk(req, (const char *)_jpg_buf, _jpg_buf_len);
+    }
+    if(res == ESP_OK){
+      res = httpd_resp_send_chunk(req, _STREAM_BOUNDARY, strlen(_STREAM_BOUNDARY));
+    }
+    if(fb){
+      esp_camera_fb_return(fb);
+      fb = NULL;
+      _jpg_buf = NULL;
+    } else if(_jpg_buf){
+      free(_jpg_buf);
+      _jpg_buf = NULL;
+    }
+    if(res != ESP_OK) break;
+  }
+  return res;
+}
+
+String getValue(String data, char separator, int index){
+  int found = 0;
+  int strIndex[] = { 0, -1 };
+  int maxIndex = data.length() - 1;
+  for(int i=0; i<=maxIndex && found<=index; i++){
+    if(data.charAt(i) == separator || i == maxIndex){
+      found++;
+      strIndex[0] = strIndex[1] +1;
+      strIndex[1] = (i == maxIndex) ? i+1 : i;
+    }
+  }
+  return found > index ? data.substring(strIndex[0], strIndex[1]) : "";
+}
+
+static esp_err_t cmd_handler(httpd_req_t *req){
+  char* buf;
+  size_t buf_len;
+  char variable[32] = {0,};
+
+  buf_len = httpd_req_get_url_query_len(req) + 1;
+  if(buf_len > 1){
+    buf = (char*)malloc(buf_len);
+    if(!buf){
+      httpd_resp_send_500(req);
+      return ESP_FAIL;
+    }
+    if(httpd_req_get_url_query_str(req, buf, buf_len) == ESP_OK){
+      if(httpd_query_key_value(buf, "go", variable, sizeof(variable)) == ESP_OK){
+        // OK
+      } else {
+        free(buf);
+        httpd_resp_send_404(req);
+        return ESP_FAIL;
+      }
+    } else {
+      free(buf);
+      httpd_resp_send_404(req);
+      return ESP_FAIL;
+    }
+    free(buf);
+  } else {
+    httpd_resp_send_404(req);
+    return ESP_FAIL;
+  }
+
+  Serial.print("Incoming command : ");
+  Serial.println(variable);
+
+  String getData = String(variable);
+  String cmdType = getValue(getData, ',', 0);
+
+  if(cmdType == "S"){
+    String valStr = getValue(getData, ',', 1);
+    int pwm = map(valStr.toInt(), 0, 20, 0, 255);
+    ledcSetup(ledChannel, PWM_freq, PWM_resolution);
+    ledcAttachPin(LED_OnBoard, ledChannel);
+    ledcWrite(ledChannel, pwm);
+  }
+  
+  if(cmdType == "B"){
+    String cmd = getValue(getData, ',', 1);
+    if(cmd.length() == 1){
+      Serial.write(cmd.charAt(0));   // Gui lenh qua UART
+      Serial.flush();
+      Serial.println(" [UART Sent]");
+    }
+  }
+
+  httpd_resp_set_hdr(req, "Access-Control-Allow-Origin", "*");
+  return httpd_resp_send(req, NULL, 0);
+}
+
+void startCameraWebServer(){
+  httpd_config_t config = HTTPD_DEFAULT_CONFIG();
+  config.server_port = 80;
+
+  httpd_uri_t index_uri = {
+    .uri = "/",
+    .method = HTTP_GET,
+    .handler = index_handler,
+    .user_ctx = NULL
+  };
+
+  httpd_uri_t cmd_uri = {
+    .uri = "/action",
+    .method = HTTP_GET,
+    .handler = cmd_handler,
+    .user_ctx = NULL
+  };
+
+  httpd_uri_t stream_uri = {
+    .uri = "/stream",
+    .method = HTTP_GET,
+    .handler = stream_handler,
+    .user_ctx = NULL
+  };
+
+  if(httpd_start(&index_httpd, &config) == ESP_OK){
+    httpd_register_uri_handler(index_httpd, &index_uri);
+    httpd_register_uri_handler(index_httpd, &cmd_uri);
+  }
+
+  config.server_port++;
+  config.ctrl_port++;
+  if(httpd_start(&stream_httpd, &config) == ESP_OK){
+    httpd_register_uri_handler(stream_httpd, &stream_uri);
+  }
+
+  Serial.println("Camera Server started");
+  Serial.print("Stream ready at: http://");
+  Serial.println(WiFi.localIP());
+}
+
+void setup(){
+  WRITE_PERI_REG(RTC_CNTL_BROWN_OUT_REG, 0);
+  Serial.begin(115200);
+  Serial.setDebugOutput(false);
+  delay(1000);
+
+  Serial.println();
+  Serial.println("Starting camera...");
+
+  camera_config_t config;
+  config.ledc_channel = LEDC_CHANNEL_0;
+  config.ledc_timer = LEDC_TIMER_0;
+  config.pin_d0 = Y2_GPIO_NUM;
+  config.pin_d1 = Y3_GPIO_NUM;
+  config.pin_d2 = Y4_GPIO_NUM;
+  config.pin_d3 = Y5_GPIO_NUM;
+  config.pin_d4 = Y6_GPIO_NUM;
+  config.pin_d5 = Y7_GPIO_NUM;
+  config.pin_d6 = Y8_GPIO_NUM;
+  config.pin_d7 = Y9_GPIO_NUM;
+  config.pin_xclk = XCLK_GPIO_NUM;
+  config.pin_pclk = PCLK_GPIO_NUM;
+  config.pin_vsync = VSYNC_GPIO_NUM;
+  config.pin_href = HREF_GPIO_NUM;
+  config.pin_sscb_sda = SIOD_GPIO_NUM;
+  config.pin_sscb_scl = SIOC_GPIO_NUM;
+  config.pin_pwdn = PWDN_GPIO_NUM;
+  config.pin_reset = RESET_GPIO_NUM;
+  config.xclk_freq_hz = 20000000;
+  config.pixel_format = PIXFORMAT_JPEG;
+  if(psramFound()){
+    config.frame_size = FRAMESIZE_VGA;
+    config.jpeg_quality = 10;
+    config.fb_count = 2;
+  }
+  else{
+    config.frame_size = FRAMESIZE_SVGA;
+    config.jpeg_quality = 12;
+    config.fb_count = 1;
+  }
+
+  esp_err_t err = esp_camera_init(&config);
+  if(err != ESP_OK){
+    Serial.printf("Camera init failed with error 0x%x\n", err);
+    ESP.restart();
+  }
+  Serial.println("Camera initialized");
+
+  WiFi.mode(WIFI_STA);
+  WiFi.begin(ssid, password);
+  Serial.print("Connecting to WiFi");
+  int timeout = 40;
+  while(WiFi.status() != WL_CONNECTED && timeout > 0){
+    delay(500);
+    Serial.print(".");
+    timeout--;
+  }
+  Serial.println();
+
+  if(WiFi.status() != WL_CONNECTED){
+    Serial.println("Failed to connect to WiFi");
+    ESP.restart();
+  }
+
+  Serial.println("WiFi connected");
+  startCameraWebServer();
+}
+
+void loop(){
+  delay(1);
+}
+-----------------------------------------
+Code4:
+#include <ESP32Servo.h>
+
+#define SERVO_LEFT_RIGHT_PIN 32
+#define SERVO_UP_DOWN_PIN 33
+
+#define RXD2 16
+#define TXD2 17
+
+Servo servoLeftRight;
+Servo servoUpDown;
+
+int posLeftRight = 90;
+int posUpDown = 90;
+
+HardwareSerial SerialUART(2); // UART2 su dung chan 16 (RX), 17 (TX)
+
+void setup() {
+  Serial.begin(115200);  // Debug serial
+  SerialUART.begin(115200, SERIAL_8N1, RXD2, TXD2);
+
+  servoLeftRight.setPeriodHertz(50);
+  servoUpDown.setPeriodHertz(50);
+  servoLeftRight.attach(SERVO_LEFT_RIGHT_PIN, 1000, 2000);
+  servoUpDown.attach(SERVO_UP_DOWN_PIN, 1000, 2000);
+
+  servoLeftRight.write(posLeftRight);
+  servoUpDown.write(posUpDown);
+
+  Serial.println("Servo controller ready on pins 32 and 33, UART on 16(RX),17(TX)");
+}
+
+void loop() {
+  if (SerialUART.available()) {
+    char cmd = SerialUART.read();
+
+    if (cmd == 'U' || cmd == 'D' || cmd == 'L' || cmd == 'R') {
+      Serial.print("Received command via UART: ");
+      Serial.println(cmd);
+
+      switch (cmd) {
+        case 'U':
+          if (posUpDown >= 5) {          
+            posUpDown -= 5;
+            if (posUpDown < 5) posUpDown = 5;  // gioi han duoi
+            servoUpDown.write(posUpDown);
+            Serial.print("Tilt angle: ");
+            Serial.println(posUpDown);
+          }
+          break;
+        case 'D':
+          if (posUpDown <= 170) {        
+            posUpDown += 5;
+            if (posUpDown > 170) posUpDown = 170; // gioi han tren
+            servoUpDown.write(posUpDown);
+            Serial.print("Tilt angle: ");
+            Serial.println(posUpDown);
+          }
+          break;
+        case 'L':
+          if (posLeftRight >= 5) {       
+            posLeftRight -= 5;
+            if (posLeftRight < 5) posLeftRight = 5;  // gioi han duoi
+            servoLeftRight.write(posLeftRight);
+            Serial.print("Pan angle: ");
+            Serial.println(posLeftRight);
+          }
+          break;
+        case 'R':
+          if (posLeftRight <= 170) {     
+            posLeftRight += 5;
+            if (posLeftRight > 170) posLeftRight = 170; // gioi han tren
+            servoLeftRight.write(posLeftRight);
+            Serial.print("Pan angle: ");
+            Serial.println(posLeftRight);
+          }
+          break;
+        default:
+          Serial.println("Invalid command received");
+          break;
+      }
+    }
+  }
+  delay(10);
+}
+------------------------------------------
+Code5:
+import cv2
+import cvzone
+import math
+import numpy as np
+from ultralytics import YOLO
+import smtplib
+from email.mime.text import MIMEText
+from email.mime.multipart import MIMEMultipart
+from email.mime.image import MIMEImage
+import os
+import tensorflow as tf
+from tensorflow.lite.python.interpreter import Interpreter  
+import urllib.request
+
+# ======= THONG TIN EMAIL =======
+SENDER_EMAIL = "tagvlog98@gmail.com"
+SENDER_PASSWORD = "ybhe hyay jyff tvce"
+RECEIVER_EMAIL = "pthanhdat17@gmail.com"
+
+# ======= GUI EMAIL CANH BAO KEM ANH =======
+def send_email_with_image(image_path):
+    msg = MIMEMultipart()
+    msg['From'] = SENDER_EMAIL
+    msg['To'] = RECEIVER_EMAIL
+    msg['Subject'] = " Fall Detected Alert!"
+    msg.attach(MIMEText("A person has fallen! Please check the camera immediately.", 'plain'))
+
+    try:
+        with open(image_path, 'rb') as f:
+            img_data = f.read()
+            image = MIMEImage(img_data, name=os.path.basename(image_path))
+            msg.attach(image)
+
+        server = smtplib.SMTP('smtp.gmail.com', 587)
+        server.starttls()
+        server.login(SENDER_EMAIL, SENDER_PASSWORD)
+        server.sendmail(SENDER_EMAIL, RECEIVER_EMAIL, msg.as_string())
+        server.quit()
+        print(" Email with image sent!")
+
+        os.remove(image_path)
+    except Exception as e:
+        print(f" Failed to send email with image: {e}")
+
+# ======= STREAM TU ESP32-CAM =======
+url = "http://192.168.143.138:81/stream"
+print("Ket noi toi ESP32-CAM...")
+try:
+    stream = urllib.request.urlopen(url)
+except Exception as e:
+    print(f"Khong the mo stream video! Loi: {e}")
+    exit()
+print("Da mo stream thanh cong!")
+#cap = cv2.VideoCapture('6736535619884.mp4')
+
+# ======= LOAD YOLO & MO HINH =======
+yolo_model = YOLO('yolov8s.pt')
+
+# Load nhan class
+classnames = []
+with open('classes.txt', 'r') as f:
+    classnames = f.read().splitlines()
+
+# Load TFLite fall detection model
+fall_model = Interpreter(model_path="fall_detection_model.tflite")
+fall_model.allocate_tensors()
+input_details = fall_model.get_input_details()
+output_details = fall_model.get_output_details()
+
+labels = ['fall', 'not_fall']
+
+fall_alert_sent = False
+frame_count = 0
+skip_frame = 6
+fall_frame_count = 0
+
+bytes_data = b''
+
+#while True:
+    #ret, frame = cap.read()
+while True:
+    try:
+        bytes_data += stream.read(1024)
+        a = bytes_data.find(b'\xff\xd8')
+        b = bytes_data.find(b'\xff\xd9')
+        if a != -1 and b != -1:
+            jpg = bytes_data[a:b+2]
+            bytes_data = bytes_data[b+2:]
+            frame = cv2.imdecode(np.frombuffer(jpg, dtype=np.uint8), cv2.IMREAD_COLOR)
+            if frame is None:
+                continue
+        else:
+            continue
+    except Exception as e:
+        print(f"Loi khi doc frame: {e}")
+        continue
+
+    frame_count += 1
+    if frame_count % skip_frame == 0:
+        continue
+
+    frame = cv2.resize(frame, (640, 480))
+    results = yolo_model(frame)
+
+    detected_fall = False
+
+    for r in results:
+        for box in r.boxes:
+            x1, y1, x2, y2 = map(int, box.xyxy[0])
+            confidence = float(box.conf[0])
+            class_detect = int(box.cls[0])
+            class_label = classnames[class_detect]
+            conf = math.ceil(confidence * 100)
+
+            if conf > 80 and class_label == 'person':
+                width = x2 - x1
+                height = y2 - y1
+                cvzone.cornerRect(frame, [x1, y1, width, height], l=30, rt=6)
+                cvzone.putTextRect(frame, f'{class_label}', [x1 + 8, y1 - 12], thickness=2, scale=2)
+
+                person_img = frame[y1:y2, x1:x2]
+                if person_img.size == 0:
+                    continue
+
+                try:
+                    gray = cv2.cvtColor(person_img, cv2.COLOR_BGR2GRAY)
+                    resized = cv2.resize(gray, (224, 224))
+                except:
+                    continue
+
+                input_img = resized / 255.0
+                input_img = np.expand_dims(input_img, axis=(0, -1)).astype(np.float32)
+
+                # ======= DU DOAN VOI TFLITE =======
+                fall_model.set_tensor(input_details[0]['index'], input_img)
+                fall_model.invoke()
+                prediction = fall_model.get_tensor(output_details[0]['index'])
+
+                class_id = np.argmax(prediction)
+                class_name = labels[class_id]
+                prob = np.max(prediction)
+
+                if class_name == 'fall' and prob > 0.8:
+                    color = (0, 0, 255)
+                    detected_fall = True
+
+                elif class_name == 'not_fall' or (class_name == 'fall' and prob <= 0.8):
+                    color = (0, 255, 0)
+
+                status_text = f'{class_name.upper()} ({prob:.2f})'
+                position = [frame.shape[1] - 320, 30]
+                cvzone.putTextRect(frame, status_text, position, thickness=2, scale=2, colorT=(255, 255, 255), colorR=color)
+    if detected_fall:
+        fall_frame_count += 1
+        if fall_frame_count >= 3 and not fall_alert_sent:
+            crop_img_path = 'fall_detected.jpg'
+            cv2.imwrite(crop_img_path, person_img)
+            send_email_with_image(crop_img_path)
+            fall_alert_sent = True
+    else:
+        fall_frame_count = 0
+        fall_alert_sent = False
+
+    cv2.imshow("Fall detection", cv2.resize(frame, (320, 240)))
+    if cv2.waitKey(1) & 0xFF == ord('q'):
+        break
+
+cv2.destroyAllWindows()
+
+

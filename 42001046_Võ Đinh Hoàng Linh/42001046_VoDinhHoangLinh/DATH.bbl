@@ -1,0 +1,49 @@
+\begin{thebibliography}{}
+
+\bibitem[Grinberg, 2018]{grinberg2018}
+Grinberg, M. (2018).
+\newblock {\em Flask Web Development: Developing Web Applications with Python}.
+\newblock O'Reilly Media, Sebastopol, CA.
+
+\bibitem[HWLibre, 2023]{gpio}
+HWLibre (2023).
+\newblock Gpio: todo sobre las conexiones de la raspberry pi 4 y 3.
+\newblock Truy cập ngày 26/07/2025.
+
+\bibitem[Keita, 2023]{datacampCNN}
+Keita, Z. (2023).
+\newblock An introduction to convolutional neural networks: A comprehensive
+  guide to cnns in deep learning.
+\newblock
+  \url{https://www.datacamp.com/tutorial/introduction-to-convolutional-neural-networks-cnns}.
+\newblock Truy cập ngày 26/07/2025.
+
+\bibitem[{Minivision AI}, 2025]{minivision}
+{Minivision AI} (2025).
+\newblock Silent-face-anti-spoofing.
+\newblock \url{https://github.com/minivision-ai/Silent-Face-Anti-Spoofing}.
+\newblock Truy cập ngày 26/07/2025.
+
+\bibitem[Satya~Mallick, 2023]{learnopencv}
+Satya~Mallick, L. (2023).
+\newblock What is face detection? the ultimate guide (2023).
+\newblock Truy cập ngày 26/07/2025.
+
+\bibitem[Schroff et~al., 2015]{schroff2015}
+Schroff, F., Kalenichenko, D., and Philbin, J. (2015).
+\newblock Facenet: A unified embedding for face recognition and clustering.
+\newblock {\em Proc. CVPR}.
+
+\bibitem[Serengil and Ozpinar, 2024]{serengil2024lightface}
+Serengil, S.~I. and Ozpinar, A. (2024).
+\newblock A benchmark of facial recognition pipelines and co-usability
+  performances of modules.
+\newblock {\em Bilisim Teknolojileri Dergisi}, 17(2):95--107.
+
+\bibitem[Zhang et~al., 2016]{zhang2016}
+Zhang, K., Zhang, Z., Li, Z., and Qiao, Y. (2016).
+\newblock Joint face detection and alignment using multitask cascaded
+  convolutional networks.
+\newblock {\em IEEE Signal Processing Letters}, 23.
+
+\end{thebibliography}

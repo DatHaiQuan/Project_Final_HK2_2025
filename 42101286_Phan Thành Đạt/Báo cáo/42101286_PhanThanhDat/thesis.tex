@@ -1,0 +1,1456 @@
+\documentclass[vietnamese,a4paper]{FEEEthesis}
+% Select option as `english' or `vietnamese' depending on your thesis is written in English or Vietnamese, respectively.
+% The following input fields must be provided in the language that you have selected in the language option above.
+% If you get a compiling error after changing the language option, please remove all auxiliary files and compile again
+% Run 2 times to make sure all Table of Contents, citations, etc. are updated
+
+% Thesis information (you should change this part according to your assigned topic)
+\thesistitle{Hệ thống giám sát sức khỏe và phát hiện té ngã theo thời gian thực}
+\thesisauthor{Phan Thành Đạt}
+\thesisauthorID{42101286}
+\thesistype{Đồ án tổng hợp} % or PhD Thesis, etc.
+\thesismajor{Ngành Kỹ thuật điện tử - viễn thông}
+\thesislocationdate{TP. Hồ Chí Minh, Năm 2025}
+\advisorname{TS. Hà Duy Hưng}
+% End of the thesis information
+
+% Thesis information in English (you should adjust the option of \documentclass to [english,a4paper] and change this part according to your assigned topic)
+%\thesistitle{Optimization of Wireless Relay Networks Using Both Relay and Intelligent Reflecting Surface}
+%\thesisauthor{Nguyễn Đức Trí}
+%\thesisauthorID{41900297}
+%\thesistype{Graduation Thesis} % or PhD Thesis, etc.
+%\thesismajor{Ngành Kỹ thuật điện tử - viễn thông}
+%\thesislocationdate{Ho Chi Minh City, Year 2025}
+%\advisorname{Dr. Phuong T. Tran}
+% End of the thesis information
+
+\usepackage{amsmath}
+\usepackage{fancyhdr} % Include the fancyhdr package
+\usepackage{datetime2} % Include datetime2 package for date
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{multicol}
+\usepackage{indentfirst}
+\usepackage{fancyvrb}
+\usepackage{fvextra}
+\setcounter{secnumdepth}{3}
+\usepackage{lmodern}
+
+% New command for Acknowledgment page
+\newcommand{\acknowledgment}{%
+  \clearpage % Start on a new page
+  \begin{center}
+    {\bfseries\fontsize{16}{16}\selectfont \MakeUppercase{\acknowledgmenttitle} \par} % Title in bold Times New Roman, size 16
+  \end{center}
+  \vspace{1cm} % Add some vertical space
+
+{\normalfont\fontsize{13}{15}\selectfont
+ % Your acknowledgment text goes here...
+    {\ackText} \dotfill \\
+    \newline
+    \dotfill
+     % Add more text as needed
+    \begin{flushright}
+    \textit{{\cityname} \formatteddate} \\
+    \parbox[c]{\dimexpr\linewidth-16em}{\centering\textit{\author}}\\ % Center the author text relative to the line width
+\parbox[c]{\dimexpr\linewidth-16em}{\centering\textit{\signaturenote}}\\ % Center the author text relative to the line width
+  \end{flushright}
+  }
+  \clearpage % Finish the acknowledgment page and start a new page
+}
+
+% Command for Abstract page
+\newcommand{\summary}{%
+  \clearpage % Start on a new page
+  \begin{center}
+    {\bfseries\fontsize{16}{16}\selectfont \MakeUppercase{\thesistitleText} \par}
+    \vspace{1cm}
+    {\bfseries\fontsize{16}{16}\selectfont \MakeUppercase{\sumtitle} \par}
+  \end{center}
+  
+  \vspace{1cm}
+  {\normalfont\fontsize{13}{15}\selectfont 
+    \samplesum %Replace this with your text
+  }
+  \clearpage % Finish the summary page
+}
+
+\renewcommand{\ackText}{%
+Lời đâu tiên em xin gửi lời cảm ơn chân thành và sâu sắc đến giảng viên hướng dẫn TS. Hà Duy Hưng, người đã tận tình hướng dẫn, định hướng chuyên môn và hỗ trợ em trong suốt quá trình thực hiện đồ án tốt nghiệp. Sự tận tâm và chỉ dẫn quý báu của Thầy là nền tảng quan trọng giúp em hoàn thành tốt đề tài này.
+
+Em cũng xin chân thành cảm ơn quý Thầy Cô bộ môn Kỹ thuật điện tử – viễn thông, Khoa Điện – Điện tử Trường Đại học Tôn Đức Thắng, những người đã không quản ngại khó khăn, tận tụy truyền đạt cho em những kiến thức nền tảng và chuyên sâu trong suốt quá trình học tập. Sự chỉ dạy của quý Thầy Cô chính là hành trang quý giá để em có thể ứng dụng vào thực tiễn, hoàn thành tốt đồ án tốt nghiệp và tiếp tục phát triển trên con đường sự nghiệp sau này.
+
+Đồng thời, em xin gửi lời cảm ơn chân thành đến gia đình, những người luôn là hậu phương vững chắc, âm thầm ủng hộ và tạo mọi điều kiện tốt nhất để em chuyên tâm học tập và nghiên cứu. Em cũng không quên gửi lời cảm ơn đến các bạn bè, anh chị đã luôn đồng hành, chia sẻ tài liệu, kinh nghiệm và giúp đỡ em trong quá trình hoàn thành đồ án. Sự hỗ trợ nhiệt tình và tinh thần cộng tác của mọi người là một phần quan trọng giúp em đạt được kết quả như hôm nay.
+
+Dù đồ án vẫn còn những thiếu sót nhất định, nhưng em đã cố gắng hoàn thiện với tất cả tâm huyết và sự nỗ lực của bản thân. Em xin chân thành cảm ơn tất cả những ai đã đồng hành và đóng góp cho sự thành công của đề tài này.
+}
+\setlength{\footskip}{18pt}
+
+\begin{document}
+\pagenumbering{roman}
+\maketitle
+\setcounter{page}{2}
+\acknowledgment % This will display the Acknowledgment page
+\commitment % This will display the Commitment page
+\declaration %
+\clearpage
+
+% The Assigned Tasks page
+{\normalfont\fontsize{13}{15}\selectfont
+ % Your acknowledgment text goes here...
+\taskassign.
+}
+\clearpage
+
+% Graduation Thesis weekly schedule page
+\begin{multicols}{2}
+%\setlength{\columnsep}{-2cm}
+    \begin{flushleft}
+        \centering
+        {\normalfont\fontsize{10.5}{10.5}\selectfont\MakeUppercase
+        {\institutionname}\\ % Advisor signature label
+        %\vspace{2cm} % Space for the signature
+        \MakeUppercase{\textbf{\facultyname}} \\ % Advisor Name
+        -----------}
+    \end{flushleft}
+    
+    \begin{flushright}
+    \centering
+    {\normalfont\fontsize{10.5}{10.5}\selectfont
+        \nationalemblem}
+    \end{flushright}
+\end{multicols}
+\vspace{1cm}
+\begin{center}
+    {\bfseries\fontsize{16}{16}\selectfont \MakeUppercase{\scheduleplan} \par} % Title in bold Times New Roman, size 16
+    \end{center}
+    \vspace{0.1cm}  
+    {\normalfont\fontsize{13}{15}\selectfont
+   \studentinfo} 
+   \begin{center}
+   \begin{longtable}[c]{|p{4cm}|p{4cm}|p{4cm}|p{2.5cm}|}
+   	\hline
+	\multirow{2}{*}{\textbf{\weekordate}} & \multicolumn{2}{|c|}{\textbf{\workload}} & \multirow{2}{*}{\textbf{\parbox{2.5cm}\advisorsign}} \tabularnewline   	\cline{2-3}
+   	 & \textbf{\completework} & \textbf{\tobedone} &  \\ % Table header
+      	\hline
+      	{} & {} & {} & {}\\ % Repeat header for each page
+      	\hline
+      	{} & {} & {} & {}\\
+      	\hline
+      	{} & {} & {} & {}\\
+      	\hline
+      	{} & {} & {} & {}\\
+      	\hline
+      	{} & {} & {} & {}\\
+      	\hline
+      	{} & {} & {} & {}\\
+       	\hline
+      	{} & {} & {} & {}\\
+       	\hline
+      	\multirow{2}{*}{\parbox{4cm}\progresseval} & \multicolumn{3}{|l|}{\completepercent}  \tabularnewline
+	 & \multicolumn{3}{|r|}{\middecision}  \tabularnewline
+      	\hline
+      	{} & {} & {} & {}\\
+      	\hline
+      	{} & {} & {} & {}\\
+      	\hline
+      	{} & {} & {} & {}\\
+      	\hline
+      	{} & {} & {} & {}\\
+      	\hline
+      	{} & {} & {} & {}\\
+       	\hline
+      	{} & {} & {} & {}\\
+       	\hline
+       	\multirow{2}{*}{\parbox{4cm}\submitthesis} & \multicolumn{3}{|l|}{\completioneval}  \tabularnewline
+	 & \multicolumn{3}{|r|}{\finaldecision}  \tabularnewline
+       	\hline
+      \end{longtable}
+   \end{center}
+\clearpage
+
+\renewcommand{\samplesum}{%
+Đề tài này nghiên cứu và phát triển một hệ thống giám sát sức khỏe và phát hiện té ngã theo thời gian thực dành cho người cao tuổi tại nhà. Hệ thống bao gồm các cảm biến đo nhịp tim, nhiệt độ, nồng độ oxy trong máu (MAX30100, MLX90614) được kết nối với vi điều khiển ESP32 và mô hình học máy để xử lý dữ liệu.\\
+
+Dữ liệu thu thập được gửi về cơ sở dữ liệu trực tuyến (Firebase) và hiển thị trên ứng dụng điện thoại. Song song đó, hệ thống sử dụng mô hình học sâu (CNN) để xử lý ảnh từ camera nhằm phát hiện tình huống té ngã. Khi phát hiện té ngã hoặc bất thường về sức khỏe, hệ thống sẽ gửi cảnh báo qua email cho người thân.\\
+
+Kết quả thử nghiệm cho thấy hệ thống hoạt động ổn định, có độ chính xác cao trong việc nhận dạng té ngã và theo dõi sức khỏe. Giải pháp này có tiềm năng ứng dụng thực tiễn cao trong chăm sóc người già và hỗ trợ y tế tại nhà.
+}
+
+\summary
+\clearpage
+
+\tableofcontents
+\clearpage
+
+\chapter*{\vspace*{-4cm}} 
+\listoffigures
+\clearpage
+
+\listoftables
+\clearpage
+
+% List of abbreviations
+\begin{center}
+    {\bfseries\fontsize{16}{16}\selectfont \MakeUppercase{\abbreviationtitle} \par} % Title in bold Times New Roman, size 16
+  \vspace{1cm}
+   \begin{longtable}{p{3cm}p{10cm}}
+  ANN& Artificial Neural Network\\
+  CNN& Convolutional Neural Network\\
+  IoT& Internet of Things\\
+  MAE& Mean Absolute Error\\
+  MSE& Mean Squared Error\\
+  PSO& Particle Swarm Optimization\\
+  ReLU& Rectified Linear Unit\\
+  RSM& Response Surface Method\\
+  SGD& Stochastic Gradient Descent\\
+  TLU& Tangent Linear Unit\\
+  LSTM& Long Short Term Memory\\
+  USB& Universal Serial Bus\\
+  ESP& Electronic Stability Program\\
+  AI& Artificial Intelligence\\
+  CPU& Central Processing Unit\\
+  GPU& Graphics Processing Unit\\
+  TPU& Tensor Processing Unit\\
+  SVC& Support Vector Classifier\\
+  HTML& HyperText Markup Language\\
+  JS& JavaScript\\
+  CSS& Cascading Style Sheets\\
+  IDE& Integrated Development Environment\\
+  OLED& Organic Light-Emitting Diode\\
+  UART& Universal Asynchronous Receiver/Transmitter\\
+  ADC& Analog-to-Digital Converter\\
+  I2C& Inter-Integrated Circuit\\
+  SPI& Serial Peripheral Interface\\
+  PWM& Pulse Width Modulation\\
+  DAC& Digital to Analog Converter\\
+  YOLO& You Only Look Once\\
+  GPIO& General-Purpose Input/Output\\
+  GND& Ground\\
+  JSON& JavaScript Object Notation\\
+  SVM& Support Vector Machine\\
+  MJPEG& Motion JPEG\\
+  HTTP& HyperText Transfer Protocol\\
+  TFLite& TensorFlow Lite\\
+  PCB& Printed Circuit Board\\
+\end{longtable} 
+  \end{center}
+\clearpage
+
+% Header customization
+\fancyhf{} % Clear default header and footer settings
+
+% Customizing headers for chapters
+%\setlength{\headsep}{2.5cm}
+\fancypagestyle{fancy}{%
+\fancyhead[C]{
+\rule[-0ex]{0pt}{0ex}
+\begin{center}
+    {\bfseries\fontsize{11}{13}\selectfont \MakeUppercase{{\thesistypeText}} \\[0cm]}
+    {\bfseries\fontsize{11}{13}\selectfont {{\pageprefix} {\thepage}}}
+  \end{center}
+} % Left header shows chapter title
+%\fancyhead[R]{\thepage} % Right header shows page number
+\fancyfoot[L]{\textbf{\thesistitleText}} % Clear footer
+\renewcommand{\footrulewidth}{0.5pt} % Width of the horizontal rule
+}
+\pagestyle{fancy} % Use fancy page style for the whole document
+\renewcommand{\headruleskip}{-5mm}
+
+\fancypagestyle{appendixstyle}{%
+  \fancyhf{} % Clear header and footer fields
+  \fancyhead[C]{
+  \begin{center}
+    {\bfseries\fontsize{11}{13}\selectfont \MakeUppercase{\appendixheader} \\[0.0cm]}
+    {\bfseries\fontsize{11}{13}\selectfont {{\pageprefix} {\thepage}}}
+  \end{center}
+}
+  \fancyfoot[L]{\textbf{\thesistitleText}}
+  \renewcommand{\footrulewidth}{0.5pt} % Width of the horizontal rule
+}
+
+\clearpage
+\pagenumbering{arabic}
+\chapter{\chapteronetitle}
+\thispagestyle{fancy} % Use this command for all chapters
+\section{Lý do chọn đề tài}
+Trong những năm gần đây, tốc độ già hóa dân số ngày càng tăng, dẫn đến sự gia tăng về nhu cầu chăm sóc sức khỏe cho người cao tuổi, đặc biệt là trong điều kiện sinh hoạt độc lập tại nhà. Theo thống kê của Tổ chức Y tế Thế giới (WHO), té ngã là nguyên nhân hàng đầu gây ra chấn thương nghiêm trọng hoặc tử vong ở người cao tuổi. Tuy nhiên, phần lớn các hệ thống giám sát sức khỏe và phát hiện té ngã hiện nay đều có chi phí cao, khó triển khai ở quy mô hộ gia đình, hoặc thiếu tính năng cảnh báo thời gian thực và khả năng phân biệt chính xác giữa hoạt động thường ngày và tình huống nguy hiểm.
+
+Trong bối cảnh đó, việc ứng dụng công nghệ Internet of Things (IoT), trí tuệ nhân tạo (AI), học máy (Machine Learning) và xử lý ảnh (Image Processing) để xây dựng một hệ thống giám sát sức khỏe và phát hiện té ngã theo thời gian thực là một hướng đi tiềm năng và cần thiết. Đề tài không chỉ góp phần đảm bảo an toàn cho người sử dụng mà còn giúp người thân, bác sĩ dễ dàng theo dõi từ xa tình trạng sức khỏe của bệnh nhân, nhất là trong giai đoạn hậu COVID-19 khi việc chăm sóc từ xa ngày càng trở nên phổ biến.
+
+Với những lý do đó, em quyết định chọn đề tài này nhằm tạo ra một giải pháp hữu ích, dễ tiếp cận, chi phí thấp nhưng vẫn đảm bảo tính chính xác và hiệu quả cao trong việc theo dõi và bảo vệ sức khỏe người dùng.
+
+\section{Yêu cầu kỹ thuật}
+Để hệ thống hoạt động ổn định, chính xác và đáp ứng được yêu cầu của người dùng, đề tài đặt ra các yêu cầu kỹ thuật như sau:
+
+(1) Giám sát sức khỏe liên tục và thời gian thực: Hệ thống phải có khả năng thu thập dữ liệu nhiệt độ, nhịp tim và nồng độ oxy trong máu (SpO2) một cách ổn định và chính xác từ cảm biến MLX90614 và MAX30100.
+\newpage
+(2) Phát hiện té ngã tự động: Sử dụng camera (ESP32-CAM hoặc USB cam) kết hợp với thuật toán xử lý ảnh và mô hình học sâu (CNN, LSTM) để phân tích hành vi chuyển động của người dùng. Phân biệt rõ giữa hành động té ngã thật sự và các hoạt động sinh hoạt bình thường như ngồi, nằm, cúi người,...
+
+(3) Cảnh báo kịp thời và chính xác: Khi phát hiện tình huống nguy hiểm, hệ thống cần gửi cảnh báo tức thì qua email hoặc tin nhắn SMS tới người thân, bác sĩ hoặc người chăm sóc. Đảm bảo độ trễ thấp, độ tin cậy cao trong quá trình gửi và nhận cảnh báo.
+
+(4) Tích hợp và vận hành ổn định: Toàn bộ hệ thống phải được tích hợp vào vi điều khiển ESP32 hoặc ESP32-CAM, đảm bảo khả năng xử lý tại chỗ (edge computing) và truyền dữ liệu ổn định lên Firebase.
+
+(5) Hiển thị dữ liệu thân thiện với người dùng: Xây dựng giao diện trực quan, dễ sử dụng trên nền tảng web hoặc ứng dụng di động để người dùng và người thân có thể theo dõi dữ liệu sức khỏe và lịch sử sự kiện một cách thuận tiện.
+
+(6) Khả năng mở rộng và tùy chỉnh: Hệ thống cần dễ dàng nâng cấp, thay thế cảm biến hoặc cập nhật phần mềm để phù hợp với các nhu cầu sử dụng khác nhau trong tương lai.
+\section{Ý tưởng và phương pháp thực hiện}
+\subsection{Ý tưởng} 
+Ý tưởng chính của đề tài là xây dựng một hệ thống thông minh kết hợp phần cứng (cảm biến, vi điều khiển, camera) và phần mềm (xử lý dữ liệu, AI, giao diện web/mobile) để theo dõi sức khỏe và phát hiện té ngã theo thời gian thực. Hệ thống gồm ba khối chức năng chính:
+
+(1) Khối thu thập và xử lý dữ liệu sức khỏe:
+Cảm biến MLX90614 đo nhiệt độ cơ thể, MAX30100 đo nhịp tim, SpO2.
+
+Các dữ liệu này được đọc và xử lý bởi vi điều khiển ESP32.
+
+Dữ liệu được hiển thị trực tiếp trên màn hình OLED và đồng thời được lưu trữ lên Firebase để phục vụ giám sát từ xa.
+
+(2) Khối phát hiện té ngã:
+Camera ESP32-CAM hoặc USB cam ghi hình ảnh/video từ môi trường xung quanh.
+
+Ứng dụng thư viện OpenCV để xử lý ảnh đầu vào, trích xuất đặc trưng chuyển động.
+
+Mô hình học sâu (CNN hoặc LSTM) được huấn luyện để phân loại hành vi: đi, đứng, ngồi, nằm, té ngã,...
+
+Khi phát hiện hành vi té ngã, hệ thống sẽ đánh giá nguy cơ và quyết định gửi cảnh báo.
+
+(3) Khối cảnh báo và giao diện hiển thị:
+Khi hệ thống nhận diện được sự cố, nó sẽ gửi cảnh báo qua email hoặc tin nhắn đến người thân.
+
+Giao diện theo dõi được thiết kế bằng Web App (HTML, CSS, JS) hoặc Mobile App (Flutter), hiển thị dữ liệu theo thời gian thực, lưu lại nhật ký sự kiện và quan sát qua camera.
+
+\subsection{Phương pháp thực hiện}
+Phương pháp thực hiện bao gồm:
+
+(1)Khảo sát yêu cầu thực tế và chọn linh kiện phần cứng phù hợp:
+Tiến hành khảo sát nhu cầu theo dõi sức khỏe của người cao tuổi và người bệnh tại nhà để xác định các thông số cần giám sát. Dựa vào đó, lựa chọn các linh kiện như cảm biến hồng ngoại MLX90614 để đo nhiệt độ không tiếp xúc, cảm biến MAX30100 để đo nhịp tim và SpO2 và vi điều khiển ESP32/ESP32-CAM để xử lý và truyền dữ liệu.
+
+(2)Xây dựng và huấn luyện mô hình học máy phát hiện tình trạng sức khỏe:
+Thu thập và xử lý dữ liệu từ các cảm biến, sau đó sử dụng thuật toán học máy (ví dụ: SVM) để xây dựng mô hình phân loại các tình trạng sức khỏe bình thường và bất thường, từ đó phát hiện sớm các dấu hiệu nguy hiểm.
+
+(3)Thiết kế mạch điện và lập trình ESP32 để đọc dữ liệu cảm biến:
+Thực hiện thiết kế mạch kết nối cảm biến MLX90614, MAX30100 với ESP32, lập trình để thu thập và xử lý dữ liệu từ các cảm biến, đồng thời hiển thị thông tin lên màn hình OLED và truyền lên Firebase để lưu trữ thời gian thực.
+
+(4)Xây dựng phần mềm xử lý ảnh và huấn luyện mô hình phát hiện té ngã:
+Sử dụng camera (ESP32-CAM hoặc USB cam) để thu thập video hình ảnh trong thời gian thực. Áp dụng xử lý ảnh với OpenCV và huấn luyện mô hình học sâu (CNN, LSTM) để phân biệt giữa các hoạt động thường ngày và hành vi té ngã.
+
+(5)Kết nối Firebase và thiết kế giao diện người dùng:
+Thiết lập hệ thống truyền dữ liệu từ ESP32 lên Firebase. Đồng thời, xây dựng giao diện trực quan (web hoặc mobile) để người thân, bác sĩ theo dõi dữ liệu sức khỏe và nhận thông báo cảnh báo một cách dễ dàng.
+
+(6)Kiểm thử toàn bộ hệ thống trong môi trường thực tế:
+Triển khai thử nghiệm hệ thống tại các hộ gia đình hoặc mô hình mô phỏng để kiểm tra độ chính xác của cảm biến, độ nhạy của mô hình phát hiện té ngã và độ trễ của hệ thống cảnh báo.
+
+(7)Tối ưu thuật toán và nâng cao độ chính xác của mô hình nhận diện:
+Dựa trên kết quả thử nghiệm thực tế, tiến hành tinh chỉnh mô hình học máy, tối ưu tốc độ xử lý và đường truyền, đồng thời cải thiện khả năng phân loại chính xác hành vi để nâng cao hiệu quả vận hành hệ thống.
+\section{Ý nghĩa khoa học và thực tiễn}
+\subsection{Khoa học}
+Đề tài là sự kết hợp liên ngành giữa IoT, trí tuệ nhân tạo và công nghệ xử lý ảnh – ba lĩnh vực đang phát triển mạnh trong kỷ nguyên công nghiệp 4.0.
+
+Góp phần nghiên cứu và phát triển mô hình học sâu áp dụng trong nhận diện hành vi con người, một chủ đề có giá trị học thuật cao.
+
+Nghiên cứu giúp khẳng định khả năng áp dụng trí tuệ nhân tạo vào các bài toán thực tế có ý nghĩa xã hội như chăm sóc sức khỏe, giám sát an ninh.
+
+Thông qua quá trình xây dựng và kiểm thử, đề tài tạo tiền đề cho các nghiên cứu tiếp theo về tối ưu hóa mô hình học máy trong các thiết bị nhúng có tài nguyên hạn chế như ESP32, giúp mở rộng khả năng ứng dụng AI vào các thiết bị công suất thấp.
+
+\subsection{Thực tiễn}
+Hệ thống có thể triển khai trong nhiều môi trường: nhà ở, bệnh viện, trung tâm dưỡng lão,… giúp nâng cao mức độ an toàn và cải thiện chất lượng sống cho người cao tuổi hoặc bệnh nhân.
+
+Tăng cường khả năng theo dõi từ xa, giúp giảm tải công việc cho nhân viên y tế và người chăm sóc, nhất là trong các tình huống khẩn cấp.
+
+Với chi phí thấp, khả năng mở rộng cao, hệ thống có thể trở thành một giải pháp thương mại tiềm năng trong lĩnh vực chăm sóc sức khỏe thông minh tại nhà.
+
+Ngoài ứng dụng cho người cao tuổi, hệ thống còn có thể mở rộng để giám sát sức khỏe và an toàn cho trẻ em, người khuyết tật, công nhân trong môi trường nguy hiểm hoặc những người làm việc một mình.
+
+\chapter{Cơ sở lý thuyết}
+\thispagestyle{fancy}
+\section{Google Colab}
+\subsection{Giới thiệu}
+Google Colaboratory (gọi tắt là Google Colab) là một nền tảng lập trình trực tuyến do Google phát triển, cho phép người dùng viết và thực thi mã nguồn Python ngay trên trình duyệt web. Colab được xây dựng dựa trên nền tảng Jupyter Notebook, đồng thời được tích hợp sâu với hệ sinh thái Google Drive, giúp người dùng dễ dàng lưu trữ và chia sẻ tài liệu một cách thuận tiện.
+
+\begin{figure}[ht]
+      \begin{center}
+      \includegraphics[scale=0.8]{GG.png}
+      \caption{Google Colab} \label{fig:GG}
+      \end{center}
+ \end{figure}
+
+Khác với các môi trường lập trình truyền thống cần cài đặt phần mềm cục bộ, Google Colab hoạt động hoàn toàn trên nền tảng đám mây, cung cấp sẵn tài nguyên phần cứng mạnh mẽ như CPU, GPU (Graphics Processing Unit) và TPU (Tensor Processing Unit) miễn phí. Đây là điểm nổi bật giúp Colab trở thành công cụ lý tưởng cho các tác vụ yêu cầu xử lý tính toán cao như huấn luyện mô hình học máy, xử lý ảnh, xử lý ngôn ngữ tự nhiên và phân tích dữ liệu lớn.
+
+\subsection{Chức năng}
+Giao diện thân thiện, dễ sử dụng, hỗ trợ định dạng Markdown để trình bày tài liệu rõ ràng.
+
+Hỗ trợ thực thi mã nguồn từng phần (theo cell), thuận tiện trong quá trình thử nghiệm và kiểm thử mô hình.
+
+Tích hợp thư viện phong phú như NumPy, Pandas, Matplotlib, TensorFlow, Keras, PyTorch, OpenCV,... giúp người dùng không cần cài đặt thủ công.
+
+Cung cấp GPU/TPU miễn phí với khả năng truy cập dễ dàng qua thiết lập phần cứng trong mỗi phiên làm việc.
+
+Hỗ trợ chia sẻ và cộng tác theo thời gian thực, tương tự như các công cụ Google Docs, rất hữu ích trong các dự án nhóm.
+\subsection{Ứng dụng trong đồ án}
+Trong phạm vi đồ án này, Google Colab được sử dụng như một công cụ chính để:
+
+Viết và kiểm thử mã nguồn xử lý ảnh và học máy.
+
+Huấn luyện mô hình học sâu (CNN, LSTM) cho bài toán phát hiện té ngã.
+
+Tối ưu hóa mô hình SVC cho bài toán phân tích tình trạng sức khỏe.
+
+Trực quan hóa kết quả và ghi nhận quá trình huấn luyện thông qua biểu đồ và log.
+\section{Mô hình học máy SVC}
+\subsection{Khái niệm}
+Support Vector Classifier (SVC) là một biến thể của Support Vector Machine (SVM) được sử dụng cho các bài toán phân loại (classification) trong học máy. Mục tiêu chính của SVC là tìm ra siêu phẳng (hyperplane) tối ưu để phân chia các điểm dữ liệu thuộc hai hoặc nhiều lớp khác nhau sao cho khoảng cách (margin) giữa các điểm dữ liệu gần siêu phẳng nhất và siêu phẳng đó là lớn nhất.
+\subsection{Nguyên lý hoạt động}
+Với bài toán phân loại nhị phân, SVC tìm một siêu phẳng trong không gian đặc trưng (feature space) sao cho:
+
+1. Các điểm dữ liệu của hai lớp nằm ở hai phía của siêu phẳng.
+
+\begin{figure}[ht]
+      \begin{center}
+      \includegraphics[scale=0.9]{VSC.png}
+      \caption{Điểm dữ liệu nằm ở hai phía siêu phẳng} \label{fig:vsc}
+      \end{center}
+ \end{figure}
+
+2. Khoảng cách từ siêu phẳng đến các điểm gần nhất (gọi là vector hỗ trợ – support vectors) là lớn nhất.
+
+Giả sử một tập huấn luyện gồm các điểm dữ liệu \( (x_i, y_i) \), trong đó \( x_i \in {R}^n \), \( y_i \in \{-1, +1\} \), mô hình tìm siêu phẳng có dạng:
+\begin{equation}
+\label{eq1}
+W^Tx+b = 0;
+\end{equation}
+Sao cho:
+\begin{equation}
+\label{eq2}
+y_i(W^Tx+b) \geq 1 \quad \forall i;
+\end{equation}
+Trong đó:\\
+W là vector trọng số (xác định hướng của siêu phẳng).\\
+b là độ dời (bias).
+
+Hình 2.3 minh họa hai tập dữ liệu thuộc hai lớp phân biệt, được ngăn cách bởi một siêu phẳng. Siêu phẳng này đóng vai trò là ranh giới quyết định (decision boundary) trong không gian đặc trưng, giúp phân loại các điểm dữ liệu thuộc hai lớp khác nhau một cách rõ ràng và chính xác.
+\begin{figure}[ht]
+      \begin{center}
+      \includegraphics[scale=1.4]{VSC2.png}
+      \caption{Mô hình tìm siêu phẳng} \label{fig:vsc2}
+      \end{center}
+ \end{figure}
+\newpage
+Trường hợp dữ liệu không tuyến tính:
+Khi dữ liệu không thể phân chia tuyến tính, SVC sử dụng hàm kernel để ánh xạ dữ liệu sang không gian đặc trưng cao hơn, nơi nó có thể phân tách tuyến tính được. Một số hàm kernel phổ biến:
+
+1. Linear kernel
+
+2. Polynomial kernel
+
+3. Radial Basis Function (RBF) kernel
+
+4. Sigmoid kernel
+\subsection{Ưu điểm}
+Hiệu quả cao với dữ liệu có chiều cao và không tuyến tính.
+
+Không bị ảnh hưởng bởi nhiễu nhỏ nếu được điều chỉnh tốt thông số C.
+
+Có thể mở rộng cho phân loại đa lớp bằng phương pháp "one-vs-rest" hoặc "one-vs-one".
+\subsection{Hạn chế}
+Tốn thời gian huấn luyện khi dữ liệu rất lớn.
+
+Việc chọn hàm kernel và tham số phù hợp có thể đòi hỏi kinh nghiệm và thử nghiệm thực tế.
+\subsection{Ứng dụng trong đồ án}
+Trong phạm vi đề tài, mô hình SVC được sử dụng để phân loại tình trạng sức khỏe dựa trên các dữ liệu thu thập từ cảm biến như nhịp tim (bpm), nồng độ oxy trong máu (SpO2), nhiệt độ cơ thể (MLX90614),... Mục tiêu là nhận diện những trạng thái bất thường (ví dụ: thân nhiệt cao, SpO2 thấp) nhằm cảnh báo sớm các dấu hiệu nguy hiểm, hỗ trợ kịp thời cho người dùng hoặc bác sĩ.
+\section{Mô hình học sâu CNN}
+\subsection{Khái niệm}
+Mạng nơ-ron tích chập (Convolutional Neural Network – CNN) là một mô hình học sâu phổ biến và hiệu quả trong các bài toán xử lý ảnh, nhận diện vật thể, phân loại hình ảnh và video. CNN hoạt động dựa trên cơ chế mô phỏng cách con người tiếp nhận và xử lý hình ảnh thông qua hệ thần kinh thị giác, bằng cách học các đặc trưng không gian (spatial features) từ dữ liệu đầu vào thông qua các lớp tích chập (convolutional layers).
+\subsection{Kiến trúc cơ bản}
+Một mô hình CNN tiêu chuẩn thường gồm các thành phần chính sau:
+
+Lớp tích chập (Convolutional Layer):
+Lớp này sử dụng các bộ lọc (filter/kernel) trượt qua ảnh đầu vào để trích xuất đặc trưng như cạnh, góc, màu sắc, hình dạng,... Dữ liệu đầu vào được chuyển thành các bản đồ đặc trưng (feature maps).
+
+Lớp kích hoạt (Activation Function):
+Thường sử dụng hàm phi tuyến như ReLU (Rectified Linear Unit) để tăng khả năng học phi tuyến tính cho mạng.
+
+Lớp pooling (Subsampling/Pooling Layer):
+Lớp này thực hiện giảm kích thước không gian của bản đồ đặc trưng (thường dùng MaxPooling), giúp giảm số lượng tham số và tránh overfitting.
+
+Lớp kết nối đầy đủ (Fully Connected Layer):
+Sau khi qua nhiều lớp tích chập và pooling, dữ liệu được đưa vào một hoặc nhiều lớp fully connected để đưa ra kết quả phân loại cuối cùng.
+
+Lớp đầu ra (Output Layer):
+Sử dụng hàm kích hoạt softmax (cho phân loại nhiều lớp) hoặc sigmoid (cho bài toán nhị phân) để tạo xác suất dự đoán.
+\begin{figure}[ht]
+      \begin{center}
+      \includegraphics[scale=0.55]{cnn.png}
+      \caption{Mô hình CNN} \label{fig:cnn}
+      \end{center}
+ \end{figure}
+\subsection{nguyên lý hoạt động}
+CNN được huấn luyện bằng thuật toán lan truyền ngược (backpropagation) và tối ưu hóa bằng các thuật toán như Stochastic Gradient Descent (SGD), Adam, RMSProp,… Mục tiêu là điều chỉnh các tham số (trọng số và bias) của mạng sao cho hàm mất mát (loss function) đạt giá trị nhỏ nhất.
+\begin{figure}[ht]
+      \begin{center}
+      \includegraphics[scale=0.8]{loss.png}
+      \caption{Giá trị loss suy giảm} \label{fig:loss}
+      \end{center}
+ \end{figure}
+\subsection{Ưu điểm}
+Tự động học đặc trưng từ dữ liệu hình ảnh mà không cần tiền xử lý thủ công.
+
+Khả năng trích xuất đặc trưng mạnh mẽ và tổng quát.
+
+Hiệu quả cao trong các tác vụ thị giác máy tính như nhận diện khuôn mặt, nhận dạng chữ viết tay, phân loại hành vi,...
+\subsection{Hạn chế}
+Phụ thuộc vào lượng dữ liệu lớn.
+
+Chi phí tính toán cao.
+
+Dễ bị overfitting.
+
+Không xử lý tốt thông tin theo chuỗi (temporal).
+\subsection{Ứng dụng trong đồ án}
+Trong phạm vi đề tài, mô hình CNN được sử dụng để phân loại hành vi con người từ hình ảnh hoặc video đầu vào nhằm phát hiện té ngã. Dữ liệu đầu vào từ camera sẽ được tiền xử lý (rescale, grayscale, cắt khung) trước khi đưa vào mạng CNN. Mạng sẽ học và phân biệt các hành vi như đi lại, ngồi, nằm và té ngã.
+\section{Mô hình MobileNetV2}
+\subsection{Khái niệm}
+MobileNetV2 là một mô hình mạng nơ-ron tích chập (CNN) tối ưu cho thiết bị di động và các hệ thống có tài nguyên hạn chế. Mô hình này được phát triển bởi Google, sử dụng kiến trúc inverted residual và linear bottleneck để giảm số lượng tham số và chi phí tính toán. Nhờ đó, MobileNetV2 vẫn đảm bảo độ chính xác tốt cho các bài toán như phân loại ảnh và nhận diện đối tượng. Ngoài ra, mô hình còn áp dụng kỹ thuật depthwise separable convolution giúp tăng tốc độ xử lý. Với thiết kế nhẹ, MobileNetV2 rất phù hợp để triển khai trên điện thoại, IoT hoặc các thiết bị nhúng.
+\subsection{Kiến trúc cơ bản}
+MobileNetV2 sử dụng các thành phần chính sau, phù hợp với bài toán phân loại hành vi:
+
+Depthwise Separable Convolution: Giảm độ phức tạp tính toán bằng cách tách convolution thành depthwise (lọc từng kênh) và pointwise (kết hợp kênh).
+
+Inverted Residual Blocks: Bao gồm các lớp mở rộng (expansion), depthwise convolution và thu hẹp (projection), với kết nối ngắn (skip connections) để cải thiện gradient flow.
+
+Linear Bottlenecks: Loại bỏ hàm kích hoạt phi tuyến ở lớp cuối của bottleneck để giữ lại thông tin đặc trưng.
+
+Kiến trúc tổng quát:
+Lớp đầu vào: Nhận hình ảnh đã tiền xử lý (rescale, grayscale, cắt khung).
+
+17 khối Inverted Residual: Trích xuất đặc trưng từ hình ảnh.
+
+Global Average Pooling: Giảm chiều dữ liệu trước khi phân loại.
+
+Fully Connected Layer: Đầu ra là xác suất của các lớp.
+\begin{figure}[ht]
+      \begin{center}
+      \includegraphics[scale=2]{structureMB.png}
+      \caption{Kiến trúc MobileNetV2} \label{fig:struc}
+      \end{center}
+ \end{figure}
+\subsection{Nguyên lý hoạt động}
+MobileNetV2 nhận đầu vào là hình ảnh, xử lý qua các lớp tích chập để trích xuất đặc trưng. Các khối Inverted Residual giảm độ phức tạp tính toán bằng cách sử dụng depthwise separable convolution và kết nối ngắn để cải thiện hiệu quả học sâu. Hàm kích hoạt ReLU6 (giới hạn giá trị đầu ra tối đa ở 6) được sử dụng để tăng tính ổn định trên các thiết bị di động. Kết quả đầu ra là một vector xác suất phân loại (hoặc đặc trưng cho các tác vụ khác như phát hiện đối tượng).
+\begin{figure}[ht]
+      \begin{center}
+      \includegraphics[scale=1]{netv2.png}
+      \caption{Nguyên lý hoạt động} \label{fig:net}
+      \end{center}
+ \end{figure}
+\subsection{Ưu điểm}
+Hiệu quả tính toán: Số lượng phép tính và tham số thấp, phù hợp cho thiết bị tài nguyên hạn chế.
+
+Hiệu suất tốt: Duy trì độ chính xác cao trong các tác vụ như phân loại hình ảnh, phát hiện đối tượng.
+
+Kích thước mô hình nhỏ: Dễ triển khai trên thiết bị di động và nhúng.
+
+Tính linh hoạt: Có thể điều chỉnh thông qua tham số width multiplier (giảm số kênh) và resolution multiplier (giảm độ phân giải đầu vào) để cân bằng giữa hiệu suất và tốc độ.
+
+Hỗ trợ transfer learning: Dễ dàng sử dụng mô hình pre-trained cho các tác vụ tùy chỉnh.
+\subsection{Hạn chế}
+Hiệu suất thấp hơn trên tác vụ phức tạp: So với các mô hình lớn như ResNet hay EfficientNet, MobileNetV2 có thể kém hơn trong các tác vụ yêu cầu độ chính xác cao.
+
+Khả năng biểu diễn hạn chế: Do giảm số lượng tham số, mô hình có thể không đủ mạnh để xử lý các tập dữ liệu rất phức tạp.
+
+Yêu cầu tối ưu hóa: Cần điều chỉnh cẩn thận các tham số (width, resolution) để đạt hiệu quả tốt nhất trên thiết bị cụ thể.
+\subsection{Ứng dụng trong đồ án}
+Trong phạm vi đề tài, mô hình MobileNetV2 được sử dụng để tăng hiệu suất của CNN trong bài toán phát hiện té ngã và các hoạt động bình thường. Sử dụng mô hình đã được train sẵn từ trước và áp dụng lớp Global Average Pooling.
+\section{Firebase}
+\subsection{Khái niệm}
+Firebase là một nền tảng phát triển ứng dụng được Google cung cấp, giúp các lập trình viên xây dựng, triển khai và quản lý ứng dụng một cách nhanh chóng và hiệu quả. Firebase cung cấp nhiều dịch vụ phía máy chủ (backend-as-a-service – BaaS) như lưu trữ cơ sở dữ liệu thời gian thực, xác thực người dùng, lưu trữ tệp, gửi thông báo đẩy và phân tích dữ liệu,... tất cả đều được tích hợp sẵn và dễ sử dụng.
+
+Một trong những dịch vụ nổi bật nhất của Firebase là Realtime Database – một cơ sở dữ liệu dạng cây JSON cho phép lưu trữ và đồng bộ dữ liệu theo thời gian thực giữa nhiều thiết bị người dùng. Khi một giá trị trong cơ sở dữ liệu thay đổi, các client được liên kết sẽ nhận được cập nhật ngay lập tức mà không cần tải lại dữ liệu thủ công.
+\begin{figure}[ht]
+      \begin{center}
+      \includegraphics[scale=0.6]{firebase.png}
+      \caption{Firebase} \label{fig:firebase}
+      \end{center}
+ \end{figure}
+\subsection{Chức năng}
+Đồng bộ thời gian thực: Thích hợp cho các ứng dụng cần cập nhật dữ liệu nhanh và liên tục như hệ thống giám sát, trò chuyện trực tuyến, theo dõi vị trí,...
+
+Tích hợp đơn giản với nhiều nền tảng: Firebase hỗ trợ các nền tảng Android, iOS, Web và có thể tích hợp dễ dàng với các vi điều khiển như ESP32 thông qua giao tiếp HTTP.
+
+Miễn phí với gói cơ bản: Firebase cung cấp gói miễn phí với giới hạn tài nguyên đủ cho các ứng dụng vừa và nhỏ, đặc biệt phù hợp với sinh viên và các dự án nghiên cứu.
+
+Bảo mật linh hoạt: Firebase sử dụng các quy tắc bảo mật theo thời gian thực (Firebase Security Rules) giúp kiểm soát truy cập dữ liệu ở mức chi tiết.
+\subsection{Ứng dụng trong đồ án}
+Trong phạm vi đề tài, Firebase được sử dụng với vai trò là cơ sở dữ liệu trung tâm để lưu trữ dữ liệu sức khỏe (nhiệt độ, nhịp tim, SpO2) và trạng thái phát hiện té ngã. Dữ liệu từ các cảm biến được thu thập thông qua vi điều khiển ESP32, sau đó được gửi trực tiếp lên Firebase theo thời gian thực.
+
+Bên cạnh đó, Firebase còn được tích hợp với giao diện web/mobile, cho phép người dùng, bác sĩ hoặc người thân truy cập dữ liệu mọi lúc mọi nơi, tăng cường khả năng giám sát và hỗ trợ xử lý kịp thời các tình huống khẩn cấp.
+\section{Arduino IDE}
+\subsection{Khái niệm}
+Arduino IDE (Integrated Development Environment) là một môi trường phát triển mã nguồn mở, được thiết kế chuyên biệt cho các bo mạch Arduino và các vi điều khiển tương thích như ESP8266, ESP32. Công cụ này hỗ trợ lập trình và nạp chương trình vào vi điều khiển một cách dễ dàng nhờ giao diện đồ họa trực quan, thân thiện với người dùng kể cả người mới bắt đầu. Arduino IDE sử dụng ngôn ngữ lập trình gần giống C/C++, giúp việc xây dựng các ứng dụng điều khiển, tự động hóa trở nên đơn giản hơn. Phần mềm còn tích hợp sẵn nhiều thư viện và ví dụ mẫu, hỗ trợ nhanh chóng cho các dự án về cảm biến, điều khiển thiết bị, IoT, robot, v.v. Ngoài ra, Arduino IDE còn hỗ trợ quản lý thư viện, mở rộng chức năng thông qua các plugin và cập nhật firmware cho các board mạch.
+\begin{figure}[ht]
+      \begin{center}
+      \includegraphics[scale=0.8]{IDE.png}
+      \caption{Arduino IDE} \label{fig:IDE}
+      \end{center}
+ \end{figure}
+\subsection{Đặc điểm}
+Giao diện đơn giản: Gồm thanh công cụ biên dịch, nạp chương trình, cửa sổ soạn thảo mã lệnh và vùng hiển thị thông báo giúp người mới học dễ tiếp cận.
+
+Thư viện phong phú: Arduino IDE hỗ trợ sẵn nhiều thư viện cho các cảm biến và mô-đun như DHT11, MLX90614, MAX30100, OLED, WiFi, Firebase,... giúp rút ngắn thời gian phát triển ứng dụng.
+
+Cộng đồng hỗ trợ rộng lớn: Với lượng người dùng đông đảo, Arduino IDE có rất nhiều tài liệu hướng dẫn, ví dụ mẫu và diễn đàn hỗ trợ kỹ thuật trên toàn cầu.
+
+Tích hợp quản lý bo mạch và thư viện: Người dùng có thể dễ dàng thêm các nền tảng phần cứng như ESP32 thông qua Boards Manager và cài đặt thư viện mới qua Library Manager.
+\subsection{Ứng dụng trong đồ án}
+Trong phạm vi đề tài, Arduino IDE được sử dụng để:
+
+1. Lập trình cho vi điều khiển ESP32 nhằm thu thập dữ liệu từ các cảm biến như MLX90614 (đo nhiệt độ hồng ngoại), MAX30100 (đo nhịp tim và SpO2).
+
+2. Thiết lập kết nối WiFi, truyền dữ liệu thời gian thực lên Firebase.
+
+3. Hiển thị dữ liệu đo được lên màn hình OLED.
+
+4. Lập trình cho vi điều khiển ESP32-CAM phát stream, gửi tín hiệu nút bấm qua giao tiếp UART cho ESP32 điều khiển servo quay trục pan-tilt.
+\section{Visual Studio Code}
+\subsection{Khái niệm}
+Visual Studio Code (VS Code) là một trình soạn thảo mã nguồn miễn phí, mã nguồn mở, được phát triển bởi Microsoft. Đây là công cụ được sử dụng rộng rãi trong lập trình nhờ vào khả năng hỗ trợ đa ngôn ngữ, giao diện thân thiện, tốc độ xử lý nhanh và hệ thống mở rộng (extensions) vô cùng mạnh mẽ.
+
+VS Code hỗ trợ nhiều ngôn ngữ lập trình như Python, C/C++, JavaScript, HTML/CSS, Java và nhiều công nghệ khác. Với hệ sinh thái plugin phong phú, người dùng có thể tùy chỉnh VS Code thành một môi trường phát triển chuyên sâu cho từng lĩnh vực như lập trình nhúng, học máy, web, xử lý ảnh và các chức năng khác. 
+\begin{figure}[ht]
+      \begin{center}
+      \includegraphics[scale=0.9]{studio.png}
+      \caption{Visual Studio Code} \label{fig:studio}
+      \end{center}
+ \end{figure}
+\subsection{Đặc điểm}
+Nhẹ và nhanh: VS Code hoạt động mượt mà ngay cả trên máy tính cấu hình trung bình.
+
+Tích hợp terminal và Git: Cho phép thực hiện các thao tác dòng lệnh, quản lý phiên bản ngay trong môi trường soạn thảo.
+
+Hỗ trợ IntelliSense: Tự động hoàn thành lệnh và gợi ý ngữ pháp giúp tăng tốc độ viết mã.
+
+Hệ thống extension phong phú: Có thể cài thêm các tiện ích mở rộng cho Python, Jupyter Notebook, PlatformIO, Firebase, TensorFlow, OpenCV,...
+
+Tùy biến linh hoạt: Hỗ trợ chỉnh giao diện, cấu hình môi trường và gán phím tắt theo nhu cầu lập trình viên.
+\subsection{Ứng dụng trong đồ án}
+1. Lập trình tích hợp tình trạng sức khỏe và gửi thông báo qua email.
+
+2. Lập trình phát hiện té ngã qua mô hình CNN kết hợp MobileNetV2 và yoloV8 đồng thời gửi cảnh báo qua email.
+
+3. Xây dựng trang web bằng HTML, JavaScript, CSS.
+\section{Tổng kết}
+Thông qua các phần mềm và lý thuyết đã trình bày ở các mục trước, bao gồm các kiến thức về mô hình học máy (SVC), học sâu (CNN), nền tảng Google Colab cho huấn luyện mô hình, cơ sở dữ liệu thời gian thực Firebase và công cụ lập trình như Arduino IDE và Visual Studio Code, chúng ta đã xây dựng được một nền tảng lý thuyết và công cụ kỹ thuật vững chắc cho việc phát triển hệ thống. Những thành phần này không chỉ giúp đảm bảo tính chính xác, ổn định và khả năng mở rộng cho hệ thống giám sát sức khỏe và phát hiện té ngã, mà còn tạo điều kiện thuận lợi cho việc triển khai mô hình vào thực tế trên nền tảng phần cứng nhúng.
+
+Việc tích hợp các phần mềm và lý thuyết này đóng vai trò quan trọng trong toàn bộ quá trình phát triển hệ thống. Cụ thể, mô hình SVC và CNN giúp nâng cao hiệu quả nhận diện, phân loại dữ liệu cảm biến, đồng thời tăng khả năng thích ứng của hệ thống với các trường hợp khác nhau trong thực tế. Nền tảng Google Colab hỗ trợ quá trình huấn luyện và thử nghiệm mô hình một cách linh hoạt, tiết kiệm thời gian và tài nguyên nhờ vào sức mạnh tính toán trên nền tảng đám mây. Bên cạnh đó, cơ sở dữ liệu thời gian thực Firebase cho phép lưu trữ, đồng bộ và truy xuất dữ liệu một cách nhanh chóng và an toàn, góp phần quan trọng vào việc xây dựng hệ thống cảnh báo và giám sát sức khỏe liên tục. Các công cụ lập trình như Arduino IDE và Visual Studio Code tạo ra môi trường phát triển thân thiện, hỗ trợ người dùng từ giai đoạn lập trình phần cứng đến xây dựng giao diện, xử lý dữ liệu và kiểm thử hệ thống. 
+
+Nhờ có sự kết hợp chặt chẽ giữa các thành phần trên, hệ thống giám sát sức khỏe và phát hiện té ngã được đảm bảo về mặt kỹ thuật, có khả năng mở rộng, nâng cấp và ứng dụng thực tiễn cao. Đặc biệt, việc lựa chọn các nền tảng mã nguồn mở và linh hoạt sẽ tạo điều kiện thuận lợi để phát triển, bảo trì và bổ sung các tính năng mới trong tương lai.
+\chapter{Thiết kế phần cứng}
+\thispagestyle{fancy}
+\section{Sơ đồ khối}
+\subsection{Khối giám sát sức khỏe}
+\begin{figure}[ht]
+      \begin{center}
+      \includegraphics[scale=0.45]{Health.png}
+      \caption{Khối giám sát sức khỏe} \label{fig:health}
+      \end{center}
+ \end{figure}
+Hệ thống giám sát sức khỏe được thiết kế nhằm theo dõi liên tục các chỉ số sinh lý của người dùng như nhịp tim, nhiệt độ cơ thể và nồng độ oxy trong máu (SpO2) thông qua các cảm biến kết nối với vi điều khiển ESP32. Dữ liệu sau khi được thu thập từ khối cảm biến sẽ được gửi lên Firebase – một nền tảng cơ sở dữ liệu thời gian thực – để lưu trữ và đồng bộ. Tại đây, khối xử lý trung tâm, được lập trình bằng Python, sẽ truy xuất dữ liệu và phân tích tình trạng sức khỏe của người dùng dựa trên mô hình học máy đã được huấn luyện từ trước. 
+
+Khi phát hiện các dấu hiệu bất thường, hệ thống sẽ lập tức gửi cảnh báo đến thiết bị đầu cuối của người thân hoặc bác sĩ thông qua email. Đồng thời, thông tin và trạng thái sức khỏe cũng được hiển thị trên giao diện HTML giúp người dùng dễ dàng theo dõi. 
+
+Hệ thống còn được cấp nguồn từ một khối điện độc lập, đảm bảo duy trì hoạt động ổn định. Với cấu trúc tích hợp gồm các khối phần cứng, cơ sở dữ liệu, xử lý trung tâm và giao diện hiển thị, hệ thống đảm bảo khả năng hoạt động tự động, linh hoạt và có độ tin cậy cao trong việc giám sát sức khỏe theo thời gian thực.
+\subsubsection{Khối nguồn}
+\begin{figure}[ht]
+      \begin{center}
+      \includegraphics[scale=0.78]{nguon.png}
+      \caption{Khối nguồn} \label{fig:nguon}
+      \end{center}
+ \end{figure}
+ 
+Hình 3.2 minh họa khối nguồn của hệ thống, trong đó nguồn điện được cung cấp thông qua ba viên pin 1.5V mắc nối tiếp, tạo thành tổng điện áp đầu ra là 4.5V. Các pin được đặt trong một hộp nguồn chuyên dụng có khả năng bảo vệ, cách điện và đảm bảo tiếp xúc ổn định. 
+
+Hộp nguồn (Hình 3.3) được kết nối trực tiếp với khối phần cứng, đóng vai trò cung cấp điện áp ổn định và liên tục cho toàn bộ hệ thống. Thiết bị này đảm bảo hoạt động ổn định cho các vi điều khiển, cảm biến và các linh kiện điện tử khác, đồng thời giúp hạn chế nhiễu điện và các sự cố liên quan đến nguồn trong quá trình vận hành.
+
+Hộp nguồn sử dụng pin tiểu (AA) không chỉ giúp thiết bị hoạt động linh hoạt trong nhiều môi trường khác nhau, không phụ thuộc vào nguồn điện lưới, mà còn đảm bảo tính cơ động, phù hợp với các ứng dụng di động và hệ thống giám sát sức khỏe cá nhân mang theo người từ đó nâng cao khả năng giám sát và sự tiện lợi.
+\begin{figure}[ht]
+      \begin{center}
+      \includegraphics[scale=0.48]{hopnguon.jpg}
+      \caption{Hộp nguồn} \label{fig:hopnguon}
+      \end{center}
+ \end{figure}
+
+\subsubsection{Khối phần cứng}
+\begin{figure}[ht]
+      \begin{center}
+      \includegraphics[scale=0.51]{phancung.png}
+      \caption{Khối phần cứng} \label{fig:phancung}
+      \end{center}
+ \end{figure}
+Hình 3.4 minh họa khối phần cứng đóng vai trò trung tâm trong hệ thống giám sát sức khỏe và phát hiện té ngã, đảm nhiệm các chức năng chính bao gồm: thu thập dữ liệu sinh lý từ người dùng, xử lý tín hiệu đầu vào, hiển thị thông số tại chỗ và truyền dữ liệu tới nền tảng lưu trữ đám mây để phục vụ cho các bước xử lý tiếp theo. Các thành phần phần cứng được bố trí hợp lý, đảm bảo tính gọn nhẹ, hiệu quả và tiết kiệm năng lượng.
+
+Đầu tiên, dữ liệu sinh lý của người dùng được thu thập thông qua các cảm biến chuyên dụng. Hệ thống sử dụng cảm biến hồng ngoại MLX90614 để đo nhiệt độ cơ thể mà không cần tiếp xúc trực tiếp. Loại cảm biến này cho phép đo nhiệt độ một cách an toàn và chính xác, đặc biệt phù hợp trong các tình huống yêu cầu tránh lây nhiễm hoặc sử dụng lâu dài. Bên cạnh đó, hệ thống còn tích hợp cảm biến MAX30100 – một module đa năng có khả năng đo nhịp tim và nồng độ oxy trong máu (SpO2) thông qua tín hiệu quang học. Hai loại cảm biến này được lựa chọn nhờ độ tin cậy cao, dễ tích hợp với vi điều khiển và phù hợp với các hệ thống nhúng công suất thấp.
+\begin{figure}[ht]
+      \begin{center}
+      \includegraphics[scale=0.57]{spo2.jpg}
+      \caption{GY-MAX30100} \label{fig:spo2}
+      \end{center}
+ \end{figure}
+
+Hình 3.5 minh họa mô-đun cảm biến GY-MAX30100, một trong những linh kiện quan trọng trong hệ thống, có chức năng đo nhịp tim và nồng độ oxy trong máu (SpO2) của người dùng. Cảm biến hoạt động dựa trên nguyên lý quang học: sử dụng hai đèn LED (một phát ánh sáng hồng ngoại và một phát ánh sáng đỏ) chiếu xuyên qua mô mềm như đầu ngón tay và một photodiode để thu tín hiệu phản xạ lại. Dựa vào sự hấp thụ ánh sáng khác nhau giữa máu oxy hóa và không oxy hóa, mô-đun có thể tính toán được SpO2, đồng thời theo dõi nhịp tim thông qua xung động của mạch máu.
+
+Cảm biến GY-MAX30100 tích hợp cả bộ khuếch đại tín hiệu và bộ lọc nhiễu, giúp tăng độ chính xác và ổn định của dữ liệu đầu ra. Thiết bị giao tiếp với vi điều khiển thông qua giao thức I2C, dễ dàng kết nối với ESP32 trong hệ thống. Nhờ tính nhỏ gọn, chi phí thấp và độ tin cậy cao, GY-MAX30100 rất phù hợp để sử dụng trong các thiết bị giám sát sức khỏe cá nhân, đặc biệt là các hệ thống nhúng yêu cầu tiêu thụ năng lượng thấp và khả năng đo liên tục theo thời gian thực.
+ \begin{figure}[ht]
+      \begin{center}
+      \includegraphics[scale=0.6]{temp.jpg}
+      \caption{MLX90614} \label{fig:temp}
+      \end{center}
+ \end{figure}
+ 
+Hình 3.6 minh họa mô-đun cảm biến hồng ngoại MLX90614, thiết bị được sử dụng để đo nhiệt độ cơ thể mà không cần tiếp xúc trực tiếp với da người. Cảm biến hoạt động dựa trên nguyên lý đo bức xạ hồng ngoại phát ra từ vật thể, cho phép thu thập dữ liệu nhiệt độ một cách chính xác và an toàn. MLX90614 tích hợp bộ khuếch đại tín hiệu, bộ chuyển đổi ADC và vi điều khiển xử lý tín hiệu nội bộ, giúp cung cấp giá trị nhiệt độ đầu ra dưới dạng số thông qua giao tiếp I2C. Với khả năng đo không tiếp xúc và độ ổn định cao, cảm biến này rất phù hợp cho các ứng dụng giám sát sức khỏe cá nhân và phòng chống lây nhiễm trong môi trường y tế.
+
+Tín hiệu từ các cảm biến sẽ được truyền đến vi điều khiển ESP32, là thành phần xử lý trung tâm của hệ thống. ESP32 đảm nhiệm việc đọc dữ liệu từ các cảm biến thông qua các giao tiếp số như I2C, sau đó thực hiện các bước xử lý như lọc nhiễu, tính toán, định dạng dữ liệu và truyền tải. Với ưu điểm tích hợp sẵn kết nối WiFi và bộ xử lý hai nhân mạnh mẽ, ESP32 cho phép hệ thống hoạt động một cách độc lập và hiệu quả mà không cần đến các thiết bị trung gian.
+\begin{figure}[ht]
+      \begin{center}
+      \includegraphics[scale=0.24]{esp.jpg}
+      \caption{Vi điều khiển ESP32} \label{fig:esp}
+      \end{center}
+ \end{figure}
+ 
+Hình 3.7 minh họa mô-đun vi điều khiển ESP32, là thành phần xử lý trung tâm quan trọng trong hệ thống giám sát sức khỏe và phát hiện té ngã. ESP32 được tích hợp bộ vi xử lý lõi kép (dual-core) hiệu năng cao, hỗ trợ kết nối không dây WiFi và Bluetooth, cho phép thiết bị hoạt động độc lập, truyền và nhận dữ liệu trong hệ sinh thái IoT mà không cần thông qua phần cứng trung gian.
+
+Trong hệ thống, ESP32 đảm nhiệm nhiều chức năng cốt lõi. Trước hết, nó thực hiện nhiệm vụ thu thập dữ liệu từ các cảm biến sinh lý như MLX90614 (đo nhiệt độ không tiếp xúc) và MAX30100 (đo nhịp tim và nồng độ SpO2), thông qua các giao tiếp I2C. Dữ liệu sau khi được tiếp nhận sẽ được xử lý trực tiếp trên vi điều khiển, bao gồm lọc nhiễu, chuẩn hóa, định dạng và tính toán lại các giá trị cần thiết.
+
+Ngoài chức năng xử lý và truyền dữ liệu, ESP32 cũng đảm nhiệm vai trò điều khiển thiết bị ngoại vi, điển hình là màn hình OLED dùng để hiển thị các thông số sức khỏe theo thời gian thực. ESP32 hỗ trợ đa dạng giao thức truyền thông như UART, SPI, PWM, ADC và DAC, giúp dễ dàng mở rộng hệ thống để kết nối thêm các module khác như loa cảnh báo, cảm biến bổ sung, hoặc nút nhấn điều khiển.
+
+Sau khi xử lý, dữ liệu sẽ được gửi lên Firebase – một nền tảng cơ sở dữ liệu thời gian thực – để lưu trữ và đồng bộ hóa với các thành phần phần mềm khác trong hệ thống. Quá trình truyền dữ liệu diễn ra tự động và liên tục, đảm bảo cập nhật đầy đủ các thông số sức khỏe lên nền tảng đám mây, phục vụ cho các bước phân tích bằng mô hình học máy và hiển thị trên giao diện người dùng từ xa.
+
+Bên cạnh chức năng truyền dữ liệu, hệ thống còn được trang bị màn hình OLED 0.96 inch để hiển thị trực tiếp các giá trị đo được. Màn hình OLED giao tiếp với ESP32 qua chuẩn I2C, có khả năng hiển thị rõ nét các thông tin như nhịp tim, nhiệt độ và nồng độ oxy ngay trên thiết bị. Điều này giúp người dùng dễ dàng theo dõi tình trạng sức khỏe mà không cần truy cập vào điện thoại hay trình duyệt web.
+\begin{figure}[ht]
+      \begin{center}
+      \includegraphics[scale=0.6]{oled.jpg}
+      \caption{OLED SSD1306} \label{fig:oled}
+      \end{center}
+ \end{figure}
+ 
+Hình 3.8 minh họa mô-đun màn hình OLED SSD1306, loại màn hình đơn sắc 0.96 inch với độ phân giải 128×64 pixel, sử dụng công nghệ OLED không cần đèn nền, giúp tiết kiệm năng lượng và hiển thị rõ nét. Màn hình giao tiếp với vi điều khiển qua giao thức I2C, dễ dàng tích hợp với ESP32. Trong hệ thống, SSD1306 có nhiệm vụ hiển thị các thông số như nhịp tim, nhiệt độ và SpO2 theo thời gian thực, giúp người dùng theo dõi tình trạng sức khỏe một cách trực quan và thuận tiện.
+
+Tổng thể, khối phần cứng của hệ thống là sự kết hợp giữa các linh kiện đo lường sinh lý chính xác, bộ xử lý mạnh mẽ, khả năng hiển thị linh hoạt và tính di động cao. Đây là nền tảng vật lý vững chắc để hệ thống hoạt động ổn định, đáp ứng yêu cầu theo dõi sức khỏe theo thời gian thực và cảnh báo sớm các tình huống nguy hiểm cho người dùng.
+\subsection{Khối phát hiện té ngã}
+\begin{figure}[ht]
+      \begin{center}
+      \includegraphics[scale=0.55]{Fall.png}
+      \caption{Khối phát hiện té ngã} \label{fig:fall}
+      \end{center}
+ \end{figure}
+Hệ thống phát hiện té ngã được thiết kế nhằm theo dõi an toàn cho người cao tuổi hoặc người có nguy cơ té ngã cao trong môi trường sinh hoạt hàng ngày. Hệ thống sử dụng module ESP32-CAM làm camera chính để thu thập hình ảnh và truyền video thời gian thực. Đồng thời, ESP32-CAM cũng đảm nhiệm vai trò giao diện hiển thị bằng cách cung cấp một trang web điều khiển riêng, cho phép người dùng nhấn nút điều khiển từ xa. Khi có thao tác trên giao diện này, tín hiệu sẽ được gửi tới ESP32 thông qua giao tiếp UART để điều khiển servo thực hiện hành động phù hợp.
+
+Khối xử lý ảnh sử dụng các mô hình trí tuệ nhân tạo, trong đó có YOLOv8 để nhận dạng người và các kỹ thuật học sâu (CNN+MobileNetV2) để phân tích hành vi. Dữ liệu video được xử lý nhằm phát hiện các tình huống nghi ngờ té ngã. Nếu có sự kiện bất thường, thông tin sẽ được chuyển đến khối xử lý trung tâm (viết bằng Python) để phân tích sâu hơn và gửi cảnh báo khẩn cấp qua email đến người giám sát hoặc thiết bị hỗ trợ.
+
+Ngoài ra, hệ thống còn tích hợp khối hiển thị HTML cho phép theo dõi video trực quan. Tất cả các khối đều được cấp nguồn từ khối nguồn riêng biệt, đảm bảo hoạt động liên tục và ổn định. Việc kết hợp giữa xử lý hình ảnh, giao diện điều khiển trực tuyến và khả năng điều khiển phần cứng mang lại giải pháp giám sát té ngã hiệu quả, dễ triển khai cho các không gian như nhà ở, bệnh viện, hoặc viện dưỡng lão.
+\subsubsection{Khối nguồn}
+\begin{figure}[ht]
+      \begin{center}
+      \includegraphics[scale=0.6]{adapter_5v3a.jpg}
+      \caption{Nguồn của hệ thống} \label{fig:adapter}
+      \end{center}
+ \end{figure}
+Hình 3.10 minh họa nguồn adapter 5V – 3A, đóng vai trò cung cấp điện năng ổn định cho toàn bộ các thành phần phần cứng của hệ thống bao gồm ESP32-CAM, ESP32, động cơ servo. Điện áp 5V là mức tiêu chuẩn phổ biến, tương thích với hầu hết các vi điều khiển và thiết bị IoT hiện nay, trong khi dòng điện 3A đảm bảo cung cấp đủ công suất cho hệ thống hoạt động ổn định, đặc biệt trong các tình huống tải cao như khi ESP32-CAM vừa truyền video thời gian thực vừa gửi lệnh điều khiển servo hoạt động. Việc sử dụng nguồn adapter này giúp bảo vệ thiết bị khỏi hiện tượng sụt áp gây reset hoặc treo mạch, đồng thời hỗ trợ các tác vụ xử lý hình ảnh, truyền dữ liệu và điều khiển phần cứng diễn ra liên tục, không gián đoạn. 
+\subsubsection{Khối phần cứng}
+Khối phần cứng là nền tảng quan trọng đảm bảo hệ thống phát hiện té ngã hoạt động ổn định, chính xác và phản hồi kịp thời. Cấu trúc phần cứng được chia thành các thành phần chính bao gồm: ESP32-CAM, vi điều khiển ESP32, động cơ servo và các dây kết nối giữa các vi điều khiển. Mỗi thành phần trong khối phần cứng đều có chức năng riêng nhưng được kết nối và đồng bộ hóa với nhau để phục vụ mục tiêu chung của hệ thống là phát hiện té ngã và phản ứng khẩn cấp kịp thời.
+
+Đầu tiên, ESP32-CAM là một module vi điều khiển tích hợp camera, được phát triển dựa trên chip ESP32 của Espressif, nổi bật với khả năng kết nối WiFi, xử lý dữ liệu mạnh mẽ và kích thước nhỏ gọn. Thiết bị này được tích hợp sẵn camera OV2640 với độ phân giải 2MP, cho phép ghi hình và truyền video thời gian thực, rất phù hợp cho các ứng dụng như giám sát an ninh, nhận dạng khuôn mặt, theo dõi chuyển động và phát hiện té ngã. Ngoài chức năng thu hình, ESP32-CAM còn có thể hoạt động như một web server độc lập, cung cấp giao diện điều khiển và quan sát từ xa thông qua trình duyệt. Thiết bị hỗ trợ các giao tiếp UART, GPIO, SPI, I2C... giúp dễ dàng kết nối với các cảm biến hoặc vi điều khiển khác như ESP32 để mở rộng chức năng. Với bộ nhớ flash 4MB và khả năng hoạt động ổn định, ESP32-CAM là giải pháp lý tưởng trong các hệ thống IoT thông minh yêu cầu xử lý hình ảnh cơ bản.
+
+Trong hệ thống ESP32-CAM đảm nhiệm vai trò là một web server nội bộ, cho phép người dùng truy cập vào hệ thống thông qua trình duyệt web. Trên giao diện web này, người dùng có thể quan sát trực tiếp hình ảnh camera, đồng thời có thể thực hiện các thao tác điều khiển thông qua các nút nhấn như quay lên, quay xuống, quay trái, quay phải. Khi một nút được nhấn, ESP32-CAM tạo ra tín hiệu điều khiển và truyền qua giao tiếp UART đến vi điều khiển ESP32 để thực thi hành động tương ứng. Hình 3.11 minh họa cho ESP32-CAM sử dụng trong hệ thống.
+\begin{figure}[ht]
+      \begin{center}
+      \includegraphics[scale=0.4]{ESP32-CAM.png}
+      \caption{ESP32-CAM} \label{fig:cam}
+      \end{center}
+ \end{figure}
+
+ESP32 đóng vai trò như một trung tâm điều khiển hành động, chịu trách nhiệm nhận lệnh từ ESP32-CAM thông qua UART, giải mã lệnh và điều khiển phần cứng ngoại vi. Một trong các phần tử được điều khiển là động cơ servo được minh họa trong hình 3.12, có thể được lập trình để xoay ở các góc xác định. Động cơ này có thể quay một góc từ 0 đến 180 độ, với khả năng điều khiển vị trí chính xác thông qua tín hiệu xung PWM (Pulse Width Modulation). Với mô-men xoắn khoảng 1.8 kg/cm và thời gian phản hồi nhanh, SG90 đủ mạnh để thực hiện các thao tác cơ bản trong hệ thống phát hiện té ngã. Thiết kế đơn giản, chỉ cần ba dây kết nối (nguồn, GND và tín hiệu) cũng giúp SG90 dễ dàng tích hợp vào các hệ thống IoT, đặc biệt là khi sử dụng kết hợp với ESP32 để thực hiện các tác vụ điều khiển trong thời gian thực.
+\begin{figure}[ht]
+      \begin{center}
+      \includegraphics[scale=0.9]{servo.jpg}
+      \caption{Servo SG90} \label{fig:servo}
+      \end{center}
+ \end{figure}
+
+Cuối cùng, việc sử dụng giao tiếp UART giữa ESP32-CAM và ESP32 giúp đơn giản hóa kết nối, giảm tải xử lý cho từng vi điều khiển và đảm bảo tính phân tách nhiệm vụ rõ ràng. ESP32-CAM chịu trách nhiệm chính cho phần giao diện người dùng và thu thập hình ảnh, trong khi ESP32 tập trung điều khiển các hành động vật lý, giúp hệ thống hoạt động trơn tru, dễ bảo trì và dễ nâng cấp. Thiết kế khối phần cứng theo hướng phân tán nhưng đồng bộ này giúp tăng tính linh hoạt, khả năng mở rộng cũng như độ tin cậy của toàn hệ thống.
+\subsection{Tổng kết}
+Hệ thống được thiết kế nhằm nâng cao khả năng chăm sóc và bảo vệ người cao tuổi tại nhà thông qua việc tích hợp hai chức năng chính: phát hiện té ngã và giám sát sức khỏe. Cả hai khối đều sử dụng nền tảng phần cứng ESP32 và ESP32-CAM, kết hợp với các công nghệ xử lý ảnh, học máy, học sâu và nền tảng đám mây. Qua đó hệ thống đảm bảo tính chính xác, kịp thời và dễ triển khai tại các khu vực khác nhau.
+
+Tổng thể, hai khối chức năng này không chỉ hoạt động độc lập mà còn có thể tích hợp vào một hệ thống thông minh toàn diện, điều này không chỉ giúp nâng cao chất lượng chăm sóc và phòng ngừa rủi ro, mà còn tăng cường sự an toàn, tính độc lập và tinh thần an tâm cho người lớn tuổi trong sinh hoạt hằng ngày tại nhà, viện dưỡng lão hoặc các cơ sở y tế.
+
+\chapter{Lập trình phần mềm}
+\thispagestyle{fancy}
+\section{Giám sát sức khỏe}
+\subsection{Lưu đồ giải thuật}
+Hình 4.1 trình bày lưu đồ thuật toán mô tả quy trình hoạt động của hệ thống giám sát sức khỏe dựa trên ESP32. Hệ thống thực hiện nhiệm vụ thu thập, hiển thị và truyền dữ liệu sinh học như nhịp tim, SpO2 và nhiệt độ cơ thể lên Firebase theo chu kỳ, đảm bảo khả năng giám sát liên tục.
+
+Quá trình hoạt động bắt đầu bằng việc khởi tạo các thành phần phần cứng, bao gồm màn hình OLED và các cảm biến MAX30100 (đo nhịp tim, SpO2) và MLX90614 (đo nhiệt độ không tiếp xúc). Tiếp theo, ESP32 kết nối WiFi và đăng nhập vào Firebase để sẵn sàng gửi dữ liệu.
+
+Sau khởi tạo, chương trình bước vào vòng lặp chính và thực hiện các hành động sau:
+
+Cứ mỗi 1 giây, hệ thống kiểm tra thời gian để đọc dữ liệu mới. Nếu đủ điều kiện, dữ liệu được thu thập từ cảm biến và hiển thị trực tiếp trên màn hình OLED, giúp người dùng theo dõi nhanh chóng.
+
+Cứ mỗi 3 phút, nếu kết nối Firebase ổn định, hệ thống tạo một đối tượng JSON chứa các giá trị sinh học và đẩy dữ liệu lên Firebase Realtime Database để phục vụ cho việc phân tích, học máy và cảnh báo sức khỏe.
+
+Cuối cùng, hệ thống quay lại vòng lặp, đảm bảo tiến trình theo dõi và cập nhật được duy trì ổn định trong thời gian thực.
+
+Mỗi phần được in ra qua monitor serial trên phần mềm Arduino IDE giúp dễ dàng quan sát các lỗi xảy ra trong quá trình hoạt động của hệ thống giúp việc sửa lỗi diễn ra nhanh hơn.
+
+Kết luận, lưu đồ thuật toán đã thể hiện rõ quy trình từ thu thập – hiển thị – kiểm tra điều kiện – truyền dữ liệu của hệ thống giám sát sức khỏe. Quy trình này giúp đảm bảo hệ thống hoạt động có tổ chức, có điều kiện kiểm soát thời gian rõ ràng, từ đó tối ưu hiệu năng và độ tin cậy của toàn bộ hệ thống.
+\begin{figure}[htbp]
+      \begin{center}
+      \includegraphics[scale=0.37]{health-esp.png}
+      \caption{Lưu đồ giải thuật cho ESP32} \label{fig:health-esp}
+      \end{center}
+ \end{figure}
+
+Hình 4.2 trình bày lưu đồ thuật toán của chương trình giám sát và phân tích dữ liệu sức khỏe sử dụng ngôn ngữ lập trình Python. Chương trình này được xây dựng nhằm thực hiện việc đánh giá tình trạng sức khỏe người dùng dựa trên các chỉ số đo được từ cảm biến (SpO2, nhiệt độ cơ thể và nhịp tim), đồng thời cảnh báo sớm khi phát hiện bất thường hoặc tình huống nguy hiểm.
+
+Đầu tiên, chương trình bắt đầu bằng việc tải mô hình học máy đã được huấn luyện và lưu dưới dạng .pkl từ máy tính. Sau đó, chương trình thiết lập kết nối đến Firebase bằng khóa dịch vụ, cho phép lắng nghe dữ liệu thời gian thực được gửi lên từ vi điều khiển ESP32 qua nhánh /status.
+
+Khi có dữ liệu mới từ Firebase, chương trình sẽ tiến hành kiểm tra tính hợp lệ và đầy đủ của thông tin. Nếu dữ liệu hợp lệ, nó sẽ được trích xuất các đặc trưng đầu vào bao gồm: chỉ số SpO2, nhiệt độ cơ thể và nhịp tim. Các giá trị này sẽ được đưa vào mô hình học máy (trong trường hợp này là SVC – Support Vector Classifier) để dự đoán tình trạng sức khỏe hiện tại.
+
+Kết quả dự đoán sau đó được lưu lên Firebase tại nút HealthMonitoring để phục vụ mục đích thống kê và giám sát từ xa. Đồng thời, hệ thống thực hiện phân tích kết quả và đưa ra các hành động tương ứng:
+
+1. Nếu kết quả là 1 (cảnh báo nhẹ): hệ thống sẽ gửi email thông báo rằng người dùng có dấu hiệu bất thường, cần được theo dõi thêm.
+
+2. Nếu kết quả là 2 (cảnh báo nghiêm trọng): hệ thống sẽ gửi email cảnh báo khẩn cấp, yêu cầu can thiệp y tế ngay lập tức.
+
+3. Nếu kết quả là 0 (bình thường): không thực hiện hành động cảnh báo nào.
+
+Sau bước gửi cảnh báo (nếu có), chương trình quay lại trạng thái chờ dữ liệu mới. 
+
+Quá trình này tiếp tục cho đến khi người dùng nhấn phím 'q' để thoát khỏi chương trình, đánh dấu kết thúc vòng lặp và dừng toàn bộ hệ thống.
+
+Khi hệ thống xảy ra lỗi ở các phần bất kỳ, phần mềm Visual Studio Code sẽ in ra lỗi trên terminal theo thuật toán đã đề ra. Điều này giúp quan sát các lỗi dễ dàng hơn, hỗ trợ lập trình viên tìm ra các lỗi và sửa lỗi nhanh hơn.
+
+Lưu đồ trên không chỉ minh họa một cách trực quan và rõ ràng quy trình vận hành tổng thể của chương trình, mà còn thể hiện sự phối hợp nhịp nhàng giữa các thành phần cốt lõi: mô hình học máy, cơ sở dữ liệu thời gian thực và chức năng gửi email cảnh báo. Sự tích hợp chặt chẽ giữa các thành phần này góp phần đảm bảo hệ thống hoạt động hiệu quả, tin cậy và đáp ứng kịp thời trong môi trường giám sát sức khỏe thông minh.
+ \begin{figure}[htbp]
+      \begin{center}
+      \includegraphics[scale=0.38]{Python-health.png}
+      \caption{Lưu đồ giải thuật cho giám sát sức khỏe} \label{fig:python-health}
+      \end{center}
+ \end{figure}
+
+\subsection{Khối dữ liệu}
+Hình 4.3 minh họa giao diện của Firebase Realtime Database trong hệ thống giám sát sức khỏe. Tại đây, dữ liệu do vi điều khiển ESP32 thu thập từ các cảm biến được gửi lên và lưu trữ theo thời gian thực. Các thông số bao gồm: nhiệt độ cơ thể (bodytemperature), nhịp tim (pulse) và nồng độ oxy trong máu (SpO2) được hiển thị rõ ràng dưới dạng cấu trúc cây JSON. Ngoài ra, hệ thống còn lưu kèm mốc thời gian (timestamp) và kết quả phân loại (result) từ mô hình học máy, giúp hỗ trợ việc phân tích tình trạng sức khỏe và phát hiện nguy cơ té ngã.
+\begin{figure}[ht]
+      \begin{center}
+      \includegraphics[scale=0.3]{database.png}
+      \caption{Giao diện Firebase} \label{fig:database}
+      \end{center}
+ \end{figure}
+ 
+\subsection{Khối học máy}
+Đầu tiên để xây dựng mô hình học máy hiệu quả, ta cần có nguồn dữ liệu tình trạng sức khỏe. Nguồn dữ liệu tình trạng sức khỏe được sử dụng trong nghiên cứu là bộ dữ liệu "Health Status" từ nền tảng Kaggle, được xây dựng nhằm phân tích mối liên hệ giữa các chỉ số sinh lý như nhiệt độ cơ thể, nhịp tim và độ bão hòa oxy trong máu (SpO2). Bộ dữ liệu này đặc biệt hữu ích trong việc đánh giá tổng quan tình trạng sức khỏe của con người thông qua các biến số đo lường sinh học. Dữ liệu được thu thập bằng các cảm biến chuyên dụng, gắn trực tiếp lên cơ thể người tham gia, nhằm ghi nhận liên tục các thông số trong quá trình hoạt động. Việc đo đạc được thực hiện trong nhiều điều kiện khác nhau nhằm đảm bảo tính đa dạng của dữ liệu và tăng độ tin cậy trong quá trình phân tích, huấn luyện mô hình và đánh giá kết quả.
+
+Sau khi có được nguồn dữ liệu, ta tiến hành xây dựng mô hình học máy trên Google Colab. Đầu tiên ta tiến hành nhập vào các thư viện cần thiết như pandas và numpy, tiếp theo là đưa nguồn dữ liệu vào mô hình đang được xây dựng như hình 4.4.
+\begin{figure}[ht]
+      \begin{center}
+      \includegraphics[scale=0.66]{1.png}
+      \caption{Khai báo dữ liệu} \label{fig:1}
+      \end{center}
+ \end{figure}
+
+Tiếp theo nguồn dữ liệu sẽ được tiền xử lý. Tiền xử lý dữ liệu sức khỏe được thực hiện sau khi đọc file health-dataset.csv bằng thư viện pandas. Trước tiên, cấu trúc và thông tin tổng quan của bộ dữ liệu được kiểm tra để đảm bảo dữ liệu đầy đủ và phù hợp. Các cột body temperature, pulse và SpO2 được chọn làm đầu vào (X), trong khi cột Status đóng vai trò là nhãn đầu ra (y) để phục vụ cho bài toán phân loại.
+
+Sau đó, tập dữ liệu được phân chia thành hai phần: tập huấn luyện chiếm 0.8 và tập kiểm tra chiếm 0.2 tổng dữ liệu, sử dụng phương pháp train-test-split. Việc phân chia này được thực hiện một cách ngẫu nhiên nhằm đảm bảo tính đại diện và khách quan trong quá trình huấn luyện mô hình học máy cũng như đánh giá hiệu suất dự đoán của mô hình. Hình 4.5 và Hình 4.6 minh họa trực quan cho quá trình phân tách dữ liệu này.
+\begin{figure}[ht]
+      \begin{center}
+      \includegraphics[scale=0.58]{2.png}
+      \caption{Chia cột dữ liệu} \label{fig:2}
+      \end{center}
+ \end{figure}
+
+\newpage
+Hình 4.6 cho chúng ta thấy dữ liệu đã được tách ra làm 4 giá trị của X và Y.
+Trong đó 2 tập train dùng để huấn luyện, 2 tập valid dùng để kiểm tra.
+\begin{figure}[ht]
+      \begin{center}
+      \includegraphics[scale=0.48]{3.png}
+      \caption{Tách phần dữ liệu} \label{fig:3}
+      \end{center}
+ \end{figure}
+ 
+Mô hình học máy được lựa chọn để phân loại tình trạng sức khỏe là SVC (Support Vector Classification) – một biến thể phân loại của SVM (Support Vector Machine), nổi bật với khả năng xử lý dữ liệu tuyến tính và phi tuyến hiệu quả.
+\begin{figure}[ht]
+      \begin{center}
+      \includegraphics[scale=0.6]{4.png}
+      \caption{Mô hình học máy SVC} \label{fig:4}
+      \end{center}
+ \end{figure}
+ 
+\newpage
+Mô hình này được khởi tạo bằng lớp SVC từ thư viện scikit-learn, với kernel được lựa chọn phù hợp (ví dụ: rbf hoặc linear) để tối ưu hóa hiệu suất dự đoán trên tập dữ liệu.
+
+Quá trình huấn luyện được thực hiện trên tập dữ liệu đã qua xử lý, sử dụng các đặc trưng đầu vào gồm nhiệt độ cơ thể (body temperature), nhịp tim (pulse) và SpO2 (độ bão hòa oxy). Mô hình SVC học cách phân chia không gian đặc trưng thành các vùng phân loại tối ưu thông qua siêu phẳng (hyperplane), nhằm tách biệt rõ ràng các trạng thái sức khỏe như bình thường, bất thường, hoặc cảnh báo.
+
+Sau khi huấn luyện xong, hiệu quả của mô hình được đánh giá trên tập kiểm tra thông qua:
+
+Ma trận nhầm lẫn (confusion matrix): xác định số lượng mẫu được phân loại đúng/sai theo từng lớp.
+ 
+Hình 4.8 cho thấy mô hình đã học được các dữ liệu cần thiết và cho ra các phán đoán chính xác. Theo ma trận nhầm lẫn, mô hình nhầm lẫn giữa ốm (Sicked) và bình thường (Normal) là 7 lần, giữa bình thường và ốm là 2 lần và ốm với nguy hiểm (Dangerous) là 3 lần trong tổng cộng 1182 lần dự đoán. Đây là một tỉ lệ chấp nhận được và sẵn sàng để mang ra thuật toán.
+\begin{figure}[ht]
+      \begin{center}
+      \includegraphics[scale=0.6]{matrix.png}
+      \caption{Ma trận nhầm lẫn} \label{fig:matrix}
+      \end{center}
+ \end{figure}
+
+Báo cáo phân loại (classification report) cung cấp các chỉ số đánh giá quan trọng như độ chính xác (precision), độ bao phủ (recall), điểm F1 (F1-score) và độ chính xác tổng thể (accuracy). Những thông số này phản ánh năng lực của mô hình trong việc phân loại đúng các trạng thái sức khỏe của người dùng. Dựa trên Hình 4.9, có thể nhận thấy rằng các chỉ số đánh giá đều đạt mức cao và ổn định, cho thấy mô hình có khả năng phân biệt hiệu quả giữa các trạng thái bình thường, ốm và nguy hiểm, từ đó đáp ứng tốt yêu cầu của hệ thống giám sát sức khỏe.
+ \begin{figure}[ht]
+      \begin{center}
+      \includegraphics[scale=0.6]{eva.png}
+      \caption{Chỉ số đánh giá mô hình} \label{fig:eva}
+      \end{center}
+ \end{figure}
+ 
+Các kết quả này cho thấy mức độ phù hợp của SVC đối với bài toán, đặc biệt khi dữ liệu có đặc trưng rõ ràng và số chiều không quá lớn. Sau bước đánh giá, mô hình đã được lưu lại dưới dạng file health-model.pkl bằng joblib.dump, giúp dễ dàng triển khai thực tế và dự đoán dữ liệu mới một cách nhanh chóng, phục vụ cho hệ thống cảnh báo và theo dõi sức khỏe theo thời gian thực.
+\subsection{Khối xử lý trung tâm}
+\begin{figure}[ht]
+      \begin{center}
+      \includegraphics[scale=0.44]{410.png}
+      \caption{Thuật toán thực hiện hoạt động} \label{fig:kq2}
+      \end{center}
+ \end{figure}
+Khối xử lý trung tâm có vai trò sử dụng mô hình học máy đã được xây dựng để tạo nên một hệ thống giám sát sức khỏe. Cụ thể em sử dụng ngôn ngữ lập trình python để xây dựng hệ thống, trong đó các chức năng chính của hệ thống là thu thập dữ liệu từ Firebase, sử dụng mô hình học máy đánh giá dữ liệu và đưa ra phán đoán đồng thời gửi đánh giá sức khỏe về lại Firebase kèm theo thời gian đưa ra đánh giá. Hình 4.10 minh họa thuật toán cho quá trình đó.
+
+Hình 4.11 cho thấy thuật toán xử lý dữ liệu cho phép hệ thống dự đoán tình trạng sức khỏe và đưa kết quả lên Firebase Realtime Database tại nhánh HealthMonitoring. Mỗi bản ghi bao gồm hai thành phần chính:
+
+result: giá trị đầu ra từ mô hình học máy, đại diện cho phân loại sức khỏe.
+
+0: Tình trạng bình thường (Normal)
+
+1: Tình trạng ốm nhẹ (Sicked)
+
+2: Tình trạng nguy hiểm (Dangerous)
+
+timestamp và các thông số: thời gian ghi nhận dự đoán, phục vụ truy vết, hiển thị theo thời gian thực và các thông số sức khỏe.
+
+Thông qua việc lưu trữ và đồng bộ các kết quả này, hệ thống đảm bảo khả năng giám sát liên tục và đưa ra cảnh báo kịp thời khi phát hiện dấu hiệu bất thường trong dữ liệu sức khỏe người dùng.
+\begin{figure}[ht]
+      \begin{center}
+      \includegraphics[scale=0.6]{411.png}
+      \caption{Thuật toán gửi dữ liệu Firebase} \label{fig:dulieu}
+      \end{center}
+ \end{figure}
+
+Hình 4.12 minh họa thuật toán gửi email cảnh báo, khi hệ thống phát hiện người dùng có dấu hiệu bất thường hoặc nguy hiểm thông qua các chỉ số như nhịp tim, nhiệt độ cơ thể và nồng độ oxy, thuật toán sẽ tự động gửi email cảnh báo đến địa chỉ đã đăng ký trước đó. Nếu người dùng được dự đoán là ốm, hệ thống sẽ gửi thông báo với mức độ cảnh báo nhẹ kèm theo khuyến nghị kiểm tra sức khỏe. Trong trường hợp nghiêm trọng, email khẩn cấp sẽ được gửi ngay với nội dung nhấn mạnh tình trạng nguy hiểm và cần hỗ trợ y tế kịp thời. Cơ chế này giúp người thân hoặc bác sĩ nhanh chóng nhận được thông tin để can thiệp kịp thời.
+\begin{figure}[ht]
+      \begin{center}
+      \includegraphics[scale=0.44]{412.png}
+      \caption{Thuật toán cảnh báo đến email} \label{fig:email}
+      \end{center}
+ \end{figure}
+ 
+\subsection{Khối hiển thị}
+Khối hiển thị là một phần quan trọng trong hệ thống giám sát sức khỏe, đảm nhận nhiệm vụ cung cấp các thông tin sức khỏe của người dùng một cách trực quan và dễ hiểu.
+
+Giao diện người dùng ban đầu được thiết kế và phát triển bằng cách sử dụng công nghệ HTML, đóng vai trò nền tảng trong việc xây dựng cấu trúc và bố cục hiển thị. Trong đó, một thành phần quan trọng của giao diện là phần dashboard, nơi tập trung trình bày các chỉ số sức khỏe quan trọng. Các chỉ số này được tổ chức một cách hệ thống thông qua việc sử dụng các thẻ div với lớp CSS được định danh là card. Cách tiếp cận này không chỉ giúp phân chia rõ ràng từng chỉ số mà còn tối ưu hóa trải nghiệm người dùng bằng cách tạo ra các thành phần giao diện trực quan và dễ nhận biết. Mỗi chỉ số sức khỏe sẽ được biểu diễn trong một card riêng biệt, với nội dung được định dạng và mô tả một cách cụ thể, bao gồm cả các thông tin cần thiết để người dùng có thể nhanh chóng nắm bắt ý nghĩa và giá trị của từng chỉ số. Việc tổ chức dashboard theo cấu trúc này không chỉ mang lại tính thẩm mỹ mà còn đảm bảo tính khả dụng.
+\begin{figure}[ht]
+      \begin{center}
+      \includegraphics[scale=0.65]{HTML.png}
+      \caption{Giao diện HTML} \label{fig:html}
+      \end{center}
+ \end{figure}
+
+Giao diện hệ thống bao gồm 3 chức năng chính được hiển thị trên thanh điều hướng bên (sidebar), cho phép người dùng dễ dàng chuyển đổi giữa các chế độ hiển thị khác nhau: Thông số, biểu đồ và camera.
+\begin{figure}[ht]
+      \begin{center}
+      \includegraphics[scale=0.7]{Menu.png}
+      \caption{Menu sidebar} \label{fig:menu}
+      \end{center}
+ \end{figure}
+
+Dữ liệu về các chỉ số sức khỏe được lưu trữ và cập nhật từ Firebase. Dữ liệu này được truyền về thông qua JSON để hiển thị lên giao diện người dùng. Khi dữ liệu từ Firebase được lấy về, các giá trị về nhịp tim, SpO2 và nhiệt độ cơ thể sẽ được cập nhật vào các phần tử trong HTML thông qua JavaScript. 
+
+Hình 4.15 trình bày thuật toán hiển thị dữ liệu từ cơ sở dữ liệu thời gian thực Firebase lên giao diện HTML của hệ thống. Dữ liệu bao gồm các thông số như nhiệt độ, nhịp tim và nồng độ oxy trong máu được cập nhật liên tục và hiển thị rõ ràng theo thời gian thực. Kết hợp với thuật toán CSS đảm bảo giao diện được thiết kế đơn giản, trực quan, hỗ trợ người dùng dễ dàng theo dõi trạng thái sức khỏe.
+\begin{figure}[ht]
+      \begin{center}
+      \includegraphics[scale=0.42]{414.png}
+      \caption{Thuật toán lấy dữ liệu thông số} \label{fig:thongso}
+      \end{center}
+ \end{figure}
+
+Sau khi các giá trị cảm biến như nhịp tim (BPM), nồng độ oxy trong máu (SpO2) và nhiệt độ cơ thể (Body Temperature) được thu thập và hiển thị trực tiếp trên giao diện người dùng thông qua HTML, hệ thống sẽ tiếp tục xử lý và hiển thị các dữ liệu này dưới dạng biểu đồ đường theo thời gian. Việc trực quan hóa bằng biểu đồ giúp người dùng dễ dàng theo dõi sự thay đổi của các chỉ số sức khỏe trong từng khoảng thời gian cụ thể, thay vì chỉ nhìn thấy các con số đơn lẻ tại một thời điểm. Nhờ đó, người dùng có thể quan sát được xu hướng bất thường, chẳng hạn như nhịp tim tăng cao đột ngột hoặc nồng độ oxy giảm xuống mức nguy hiểm. Biểu đồ không chỉ giúp giám sát liên tục mà còn hỗ trợ bác sĩ hoặc người chăm sóc trong việc phân tích và đưa ra quyết định kịp thời nhằm đảm bảo an toàn sức khỏe cho người được theo dõi. Hình 4.16 minh họa thuật toán dùng để thiết lập biểu đồ với 3 thông số chính là nhịp tim, nhiệt độ và nồng độ Oxy trong máu.
+\begin{figure}[ht]
+      \begin{center}
+      \includegraphics[scale=0.55]{413.png}
+      \caption{Thuật toán vẽ biểu đồ} \label{fig:bieudo}
+      \end{center}
+ \end{figure}
+
+Để giao diện trở nên dễ nhìn và chuyên nghiệp hơn, em sử dụng CSS để định dạng các phần tử HTML. Các chỉ số sức khỏe được hiển thị trong các card được căn chỉnh hợp lý với các màu sắc và kiểu chữ dễ đọc. CSS giúp đảm bảo rằng giao diện hiển thị đẹp mắt và có thể dễ dàng tương tác với người dùng.
+
+Hình 4.17 minh họa thuật toán CSS được sử dụng để thiết kế giao diện. Cụ thể, thuật toán này được triển khai nhằm tối ưu hóa bố cục và phong cách hiển thị, giúp giao diện người dùng trở nên trực quan, thẩm mỹ và dễ dàng sử dụng. Trong thiết kế này, phần dashboard được tổ chức dưới dạng các thẻ div với lớp CSS được định nghĩa rõ ràng, mỗi thẻ đại diện cho một chỉ số sức khỏe cụ thể. Bên cạnh đó còn có tiêu đề, bố cục thẻ và phong cách thẻ. Các lớp CSS này không chỉ đảm bảo tính đồng nhất trong việc trình bày mà còn cung cấp các tính năng tuỳ chỉnh như căn chỉnh, màu sắc, kích thước, hiệu ứng tương tác, bố cục của các lớp và phần hình nền.
+\begin{figure}[ht]
+      \begin{center}
+      \includegraphics[scale=0.55]{CSS.png}
+      \caption{Thuật toán CSS} \label{fig:css}
+      \end{center}
+ \end{figure}
+\section{Phát hiện té ngã}
+\subsection{Lưu đồ giải thuật}
+Hệ thống sử dụng hai vi điều khiển: ESP32-CAM đảm nhiệm chức năng thu hình và giao tiếp web, trong khi ESP32 có nhiệm vụ nhận lệnh UART và điều khiển động cơ servo SG90. Toàn bộ quy trình được triển khai theo sơ đồ luồng thể hiện trong hình 4.18.
+
+Quá trình bắt đầu từ ESP32-CAM, khi thiết bị khởi động sẽ tiến hành kết nối WiFi, sau đó khởi tạo camera và khởi chạy Web Server với các endpoint chính như /, /stream và /action. Web server cho phép người dùng truy cập giao diện điều khiển thông qua trình duyệt, nơi họ có thể quan sát luồng video MJPEG được truyền trực tiếp từ ESP32-CAM và gửi các lệnh điều khiển thông qua các nút bấm hoặc thanh trượt (slider).
+\begin{figure}[htbp]
+      \begin{center}
+      \includegraphics[scale=0.4]{stream.png}
+      \caption{Lưu đồ giải thuật stream và servo} \label{fig:stream}
+      \end{center}
+ \end{figure}
+ 
+Khi có lệnh gửi từ giao diện web, hệ thống sẽ kiểm tra nội dung lệnh. Nếu lệnh thuộc loại điều khiển độ sáng LED (PWM) như “S” và giá trị “x”, thì ESP32-CAM sẽ điều chỉnh LED Flash tương ứng. Trong trường hợp lệnh thuộc nhóm U (Up), D (Down), L (Left), R (Right), tức là các lệnh điều khiển hướng của servo thì ESP32-CAM sẽ gửi lệnh này qua giao tiếp UART đến ESP32.
+
+ESP32 hoạt động ở chế độ lắng nghe UART. Khi nhận được lệnh U/D/L/R, nó sẽ cập nhật góc servo tương ứng, sử dụng tín hiệu PWM để điều khiển servo SG90 quay đến vị trí mong muốn. Sau khi thực hiện xong, ESP32 tiếp tục quay lại trạng thái chờ lệnh UART mới, tạo thành một vòng điều khiển khép kín.
+
+Quy trình điều khiển này giúp tách biệt nhiệm vụ giữa hai vi điều khiển: ESP32-CAM tập trung xử lý giao diện và hình ảnh, còn ESP32 đảm nhận điều khiển phần cứng, từ đó nâng cao hiệu suất, giảm tải xử lý và tăng tính ổn định cho hệ thống. Việc sử dụng giao tiếp UART giúp truyền lệnh nhanh chóng, chính xác, đồng thời dễ dàng mở rộng trong các ứng dụng điều khiển khác.
+\begin{figure}[htbp]
+      \begin{center}
+      \includegraphics[scale=0.38]{falldetect.png}
+      \caption{Lưu đồ giải thuật phát hiện té ngã} \label{fig:detect}
+      \end{center}
+ \end{figure}
+
+Tiếp theo là thuật toán phát hiện té ngã được triển khai nhằm nhận diện sự kiện té ngã của con người trong video thời gian thực từ camera ESP32-CAM. Quy trình xử lý được trình bày dưới dạng lưu đồ trong hình 4.19 và bao gồm các bước chính như sau:
+
+Chương trình bắt đầu với bước kết nối đến luồng video từ ESP32-CAM thông qua giao thức HTTP. Sau đó, hệ thống tiến hành tải mô hình nhận dạng người YOLOv8 và mô hình phân loại té ngã dưới định dạng TensorFlow Lite (TFLite) vào bộ nhớ.
+
+Mỗi khung hình (frame) từ luồng video được đọc tuần tự. Tại mỗi frame, hệ thống áp dụng YOLOv8 để phát hiện người trong ảnh. Nếu phát hiện có người, vùng ảnh chứa người sẽ được cắt ra và tiếp tục qua bước xử lý ảnh. Quá trình xử lý bao gồm: chuyển sang ảnh xám (grayscale), thay đổi kích thước về kích thước đầu vào yêu cầu và chuẩn hóa dữ liệu ảnh (normalize) nhằm đảm bảo phù hợp với đầu vào của mô hình TFLite.
+
+Sau khi xử lý, vùng ảnh được đưa vào mô hình TFLite để dự đoán khả năng té ngã. Nếu mô hình dự đoán trạng thái “fall” với xác suất lớn hơn 0.8 trong ít nhất 3 frame liên tiếp, hệ thống xác định rằng một sự kiện té ngã đã xảy ra. Ngay sau đó, hệ thống sẽ gửi email cảnh báo, đính kèm ảnh minh họa sự kiện và tiếp tục hiển thị kết quả lên màn hình để người dùng theo dõi.
+
+Ngược lại, nếu chưa đủ điều kiện xác nhận té ngã hoặc mô hình không phát hiện sự kiện đáng ngờ, hệ thống sẽ bỏ qua bước gửi email và tiếp tục xử lý frame tiếp theo. Chương trình vẫn tiếp tục hoạt động liên tục cho đến khi người dùng nhấn phím ‘q’ để thoát vòng lặp, lúc đó hệ thống sẽ dừng lại và kết thúc chương trình.
+
+Quy trình này kết hợp giữa nhận dạng vật thể (YOLOv8) và mô hình phân loại nhẹ (TFLite) giúp tăng tốc độ xử lý, giảm độ trễ và phù hợp với các hệ thống nhúng có tài nguyên hạn chế nhưng vẫn đảm bảo độ chính xác cao trong việc phát hiện té ngã.
+\subsection{Khối xử lý ảnh}
+Khối xử lý ảnh trong hệ thống được xây dựng bằng cách kết hợp và huấn luyện trên nguồn dữ liệu gồm hơn 9000 hình ảnh, được thu thập từ nhiều nguồn khác nhau nhằm đảm bảo tính đa dạng về góc nhìn, tư thế và điều kiện ánh sáng. Tập dữ liệu này được chia thành hai lớp chính, bao gồm: lớp “fall” (tư thế té ngã) và lớp “notfall” (các hoạt động bình thường như đứng, ngồi, đi, nằm không té...). Việc phân lớp rõ ràng giúp mô hình học được đặc trưng hình học và tư thế đặc trưng của hành vi té ngã so với các hành vi thông thường.
+\begin{figure}[ht]
+      \begin{center}
+      \includegraphics[scale=0.4]{anh1.png}
+      \caption{Tập dữ liệu ảnh} \label{fig:tapdulieu}
+      \end{center}
+ \end{figure}
+
+Trước khi đưa hình ảnh vào mô hình, hệ thống thực hiện các bước tiền xử lý như hình  nhằm chuẩn hóa dữ liệu đầu vào, tăng hiệu quả huấn luyện và giảm sai số. Các bước tiền xử lý bao gồm: Chuyển ảnh sang ảnh xám (grayscale) để giảm số kênh xử lý, thay đổi kích thước ảnh phù hợp với đầu vào của mô hình (224x224) và chuẩn hóa giá trị điểm ảnh (normalize) về khoảng [0, 1] nhằm tối ưu hóa quá trình lan truyền và cập nhật trọng số trong mạng nơ-ron.
+\begin{figure}[ht]
+      \begin{center}
+      \includegraphics[scale=0.5]{anh2.png}
+      \caption{Tiền xử lý} \label{fig:xuly}
+      \end{center}
+ \end{figure}
+
+Tiếp theo tập dữ liệu ảnh được chia ra làm 3 phần: Huấn luyện, kiểm thử và kiểm tra. Mỗi tập dữ liệu đóng vai trò khác nhau nhưng cực kỳ quan trọng trong quá trình huấn luyện mô hình và tăng hiệu suất đầu ra của mô như tăng độ chính xác và giảm giá trị mất mát (loss). Để tăng độ đa dạng và khả năng tổng quát hóa của mô hình, hệ thống áp dụng thêm kỹ thuật data augmentation thông qua công cụ ImageDataGenerator của thư viện Keras. Việc mở rộng dữ liệu theo cách này giúp mô hình không bị phụ thuộc quá nhiều vào các đặc điểm cụ thể trong tập huấn luyện ban đầu, đồng thời giúp mô hình học được các biến thể phổ biến trong thực tế như thay đổi góc nhìn, độ sáng hoặc vị trí đối tượng trong ảnh.
+\begin{figure}[ht]
+      \begin{center}
+      \includegraphics[scale=0.45]{anh3.png}
+      \caption{Chia dữ liệu ảnh} \label{fig:chiadulieu}
+      \end{center}
+ \end{figure}
+
+Sau quá trình tiền xử lý, ảnh đầu vào sẽ được đưa vào mô hình chính gồm hai thành phần:
+
+CNN là phần mô hình đầu tiên trong kiến trúc, có nhiệm vụ trích xuất các đặc trưng quan trọng từ hình ảnh thông qua các lớp tích chập (convolutional layers). CNN sẽ nhận diện các đặc điểm cơ bản của hình ảnh như cạnh, kết cấu và hình dạng, từ đó tạo ra các đặc trưng không gian quan trọng giúp mô hình hiểu được cấu trúc của đối tượng trong ảnh, bao gồm người và các tư thế của họ.
+\begin{figure}[ht]
+      \begin{center}
+      \includegraphics[scale=0.7]{anh4.png}
+      \caption{Xây dựng mô hình CNN} \label{fig:builtCNN}
+      \end{center}
+ \end{figure}
+ 
+Mô hình CNN (Convolutional Neural Network) được xây dựng trong hệ thống thông qua hàm build-cnn-model như hình 4.23. Các lớp Conv2D được áp dụng tuần tự, với số lượng bộ lọc (filters) tăng dần từ 16 đến 64, giúp trích xuất các đặc trưng quan trọng của ảnh. Mỗi lớp Conv2D sử dụng bộ lọc có kích thước 3x3 với padding='same', giúp giữ nguyên kích thước của ảnh sau mỗi phép toán chập. Sau mỗi lớp Conv2D, hàm kích hoạt ReLU được sử dụng để giới thiệu tính phi tuyến, từ đó tăng khả năng học các đặc trưng phức tạp của ảnh. Tiếp theo, các lớp MaxPooling2D được áp dụng để giảm kích thước ảnh, chỉ giữ lại các đặc trưng quan trọng nhất, đồng thời giảm độ phức tạp của mô hình. Để tránh hiện tượng overfitting, lớp Dropout với tỷ lệ 0.2 được sử dụng sau mỗi lớp pooling. Cuối cùng, sau khi các đặc trưng được trích xuất và giảm thiểu, lớp Flatten được áp dụng để chuyển đổi dữ liệu thành một vectơ 1D, sẵn sàng cho các lớp kết nối đầy đủ hoặc lớp phân loại trong mô hình.
+
+Sau khi các đặc trưng cơ bản được trích xuất từ CNN, chúng sẽ được đưa vào MobileNetV2, một mô hình mạng nơ-ron tích chập nhẹ và hiệu quả, được tối ưu cho các thiết bị nhúng và môi trường có tài nguyên hạn chế. MobileNetV2 sử dụng kiến trúc depthwise separable convolution để giảm thiểu số lượng phép toán, giúp tăng tốc độ xử lý mà vẫn đảm bảo độ chính xác cao. Trong hệ thống này, MobileNetV2 có nhiệm vụ phân tích các đặc trưng đã được trích xuất từ CNN để phân loại tình trạng của người (đứng, ngồi, nằm, đi bộ, té ngã).
+\begin{figure}[ht]
+      \begin{center}
+      \includegraphics[scale=0.54]{anh5.png}
+      \caption{Mô hình MobileNetV2} \label{fig:mobile}
+      \end{center}
+ \end{figure}
+ 
+Cuối cùng, đầu ra từ hai mạng con CNN và MobileNetV2 được kết hợp thông qua lớp Concatenate để tạo thành một vector đặc trưng tổng hợp. Tiếp theo, một lớp Dense với 256 nút và hàm kích hoạt ReLU được thêm vào để tăng cường khả năng học, cùng với quy chuẩn L2 (hệ số 0.01) để giảm overfitting. Một lớp Dropout với tỷ lệ 0.5 được áp dụng nhằm cải thiện khả năng tổng quát của mô hình kết hợp với lớp Dense đầu ra, với số lớp phân loại tương ứng và hàm kích hoạt softmax, được sử dụng để phân loại đa lớp và đưa ra dự đoán chính xác.
+\begin{figure}[ht]
+      \begin{center}
+      \includegraphics[scale=0.52]{anh6.png}
+      \caption{Mô hình đầu ra} \label{fig:output}
+      \end{center}
+ \end{figure}
+
+Sau khi mô hình được xây dựng thành công và qua quá trình huấn luyện, mô hình đã được đánh giá thông qua các chỉ số Loss và Accuracy như hình 4.26. Biểu đồ cho thấy độ chính xác tăng dần theo thời gian và độ mất mát cũng giảm dần, tuy có sự chênh lệch giữa huấn luyện và kiểm thử nhưng mô hình đã khái quát khá tốt và có thể sang bước tiếp theo trên tập kiểm tra để đánh giá hiệu xuất mô hình.
+\begin{figure}[ht]
+      \begin{center}
+      \includegraphics[scale=0.38]{anh7.png}
+      \caption{Độ chính xác và mất mát} \label{fig:evalution}
+      \end{center}
+ \end{figure}
+
+Kết quả từ việc đánh giá mô hình trên tập kiểm tra cho thấy Test Loss là 0.0486 và Test Accuracy đạt 0.9871, chứng tỏ mô hình đã đạt hiệu quả cao trong việc phân loại. Với Accuracy lên đến 98.71 phần trăm, mô hình không chỉ học tốt trên tập huấn luyện mà còn có khả năng tổng quát rất tốt khi áp dụng vào dữ liệu chưa được sử dụng trong huấn luyện. Mức Test Loss thấp cho thấy mô hình dự đoán rất chính xác và ổn định, thể hiện khả năng xử lý tốt trên dữ liệu mới.
+\begin{figure}[ht]
+      \begin{center}
+      \includegraphics[scale=0.75]{anh8.png}
+      \caption{Đánh giá trên tập kiểm tra} \label{fig:test}
+      \end{center}
+ \end{figure}
+
+Ma trận confusion trong hình 4.28 cũng cho thấy sự phân loại của mô hình đối với hai lớp fall và not-fall khá tốt. Các giá trị trên trục chéo (1290 cho fall và 1235 cho not-fall) đại diện cho số lần dự đoán đúng. Các giá trị ngoài trục chéo (2 và 31) cho thấy số lần dự đoán sai. Mặc dù mô hình đạt độ chính xác cao, vẫn còn một số sai sót nhỏ cần cải thiện tuy nhiên với tỷ lệ là 0.0129 số lần đoán sai mô hình đã mang lại hiệu suất khá và có thể mang ra thực nghiệm.
+\begin{figure}[ht]
+      \begin{center}
+      \includegraphics[scale=0.75]{anh9.png}
+      \caption{Ma trận nhầm lẫn té ngã} \label{fig:fallmatrix}
+      \end{center}
+ \end{figure}
+
+Cuối cùng, các bức ảnh trong hình 4.29 minh họa kết quả dự đoán của mô hình trên các hình ảnh thực tế. Mô hình đã dự đoán chính xác các hình ảnh thuộc lớp fall và not-fall, các kết quả này cho thấy mô hình có khả năng nhận diện hình ảnh chính xác, mặc dù vẫn có một số trường hợp ngoại lệ cần cải thiện trong quá trình huấn luyện và tối ưu hóa. Qua quá trình đánh giá này, mô hình cho thấy hiệu suất đầu ra ổn và sẵn sàng đi vào thực nghiệm nhằm kiểm chứng hiệu quả hoạt động trong các điều kiện thực tế hoặc trong môi trường ứng dụng cụ thể.
+\begin{figure}[ht]
+      \begin{center}
+      \includegraphics[scale=0.45]{anh10.png}
+      \caption{Kiểm tra trên ảnh} \label{fig:imagetest}
+      \end{center}
+ \end{figure}
+\subsection{Khối xử lý trung tâm}
+Khối xử lý trung tâm trong hệ thống phát hiện ngã có vai trò vô cùng quan trọng trong việc thực hiện các tác vụ chính của hệ thống, bao gồm nhận diện đối tượng, phát hiện ngã và gửi cảnh báo. Đây là bộ phận chịu trách nhiệm xử lý và phân tích dữ liệu đầu vào từ camera ESP32-CAM, chạy các mô hình học máy để phát hiện ngã và quyết định khi nào cần gửi cảnh báo qua email. Mọi hoạt động trong hệ thống đều phải qua khối xử lý trung tâm, từ việc nhận dữ liệu video cho đến việc đưa ra các quyết định và hành động phù hợp.
+
+Để thực hiện nhận diện ngã, hệ thống cần phải tiếp nhận video từ một nguồn trực tiếp. Trong trường hợp này, video được truyền từ camera ESP32-CAM thông qua URL stream. Đây là một bước quan trọng đầu tiên trong việc thu thập dữ liệu hình ảnh từ môi trường giám sát.
+
+Đoạn mã trong hình 4.30 sử dụng phương thức urllib.request.urlopen(url) để mở kết nối và nhận tín hiệu video từ camera ESP32-CAM. Trong đó, url là địa chỉ IP của camera ESP32-CAM, nơi video stream được phát trực tiếp. Sử dụng urllib để mở kết nối đến camera. Nếu có lỗi trong quá trình kết nối, hệ thống sẽ thông báo lỗi và thoát khỏi chương trình bằng cách sử dụng exit(). Nếu kết nối thành công, hệ thống sẽ in ra thông báo "Đã mở stream thành công!" để xác nhận rằng việc thu thập dữ liệu hình ảnh đã bắt đầu.
+\begin{figure}[ht]
+      \begin{center}
+      \includegraphics[scale=0.88]{core1.png}
+      \caption{Truy cập stream} \label{fig:access}
+      \end{center}
+ \end{figure}
+
+Trong đoạn mã thứ hai (hình 4.31), mục tiêu chính là tải các mô hình cần thiết cho việc nhận diện đối tượng và nhận diện ngã. Đầu tiên, mô hình YOLO (You Only Look Once) được tải vào bộ nhớ thông qua thư viện YOLO('yolov8s.pt'), trong đó yolov8s.pt là tệp mô hình đã được huấn luyện sẵn. Mô hình YOLO này được sử dụng để phát hiện các đối tượng trong video, bao gồm cả con người, xe cộ và các vật thể khác. Các nhãn lớp của các đối tượng này được lưu trong tệp classes.txt và chúng được đọc vào một danh sách tên lớp (classnames) để sử dụng sau này trong quá trình nhận diện.
+
+Tiếp theo, chương trình tải mô hình nhận diện ngã bằng cách sử dụng TensorFlow Lite. Mô hình này được lưu trong tệp falldetectionmodel.tflite. Sau khi mô hình được tải vào, hệ thống tiến hành cấp phát các tensor, tức là dữ liệu đầu vào và đầu ra cho mô hình. Các thông tin chi tiết về các tensor này được lấy ra từ các phương thức getinputdetails() và getoutputdetails(), giúp chương trình hiểu được cách thức giao tiếp với mô hình và xử lý dữ liệu đúng cách. Các bước này đảm bảo rằng mô hình được chuẩn bị đầy đủ để nhận diện ngã từ video stream trong các bước tiếp theo.
+\begin{figure}[ht]
+      \begin{center}
+      \includegraphics[scale=0.85]{core2.png}
+      \caption{Tải mô hình} \label{fig:module}
+      \end{center}
+ \end{figure}
+
+Đoạn mã thứ 3 (hình 4.32), hệ thống sử dụng mô hình YOLO đã tải trước đó để phát hiện người trong mỗi frame video. Quá trình nhận diện diễn ra trong một vòng lặp qua tất cả các kết quả mà mô hình YOLO trả về. Mỗi đối tượng trong frame được mô hình YOLO phát hiện sẽ có một hộp giới hạn (bounding box) và nhãn lớp đi kèm. Đối với mỗi đối tượng, tọa độ của hộp giới hạn (x1, y1, x2, y2) sẽ được lấy ra, cùng với độ tin cậy (confidence) của mô hình đối với việc phát hiện đó.
+\begin{figure}[ht]
+      \begin{center}
+      \includegraphics[scale=0.65]{core3.png}
+      \caption{Phát hiện người} \label{fig:person}
+      \end{center}
+ \end{figure}
+
+Nếu độ tin cậy của mô hình lớn hơn 80 phần trăm và nhãn lớp đối tượng là "person" (người), chương trình sẽ vẽ một hộp giới hạn xung quanh người đó trong video, sử dụng hàm cvzone.cornerRect() để vẽ hình chữ nhật bao quanh. Đồng thời, nhãn lớp của đối tượng sẽ được hiển thị trên video bằng cách sử dụng hàm cvzone.putTextRect(). Sau khi vẽ hộp giới hạn và nhãn, phần hình ảnh chứa người sẽ được cắt ra từ frame video gốc và lưu vào biến personimg để sử dụng trong các bước tiếp theo.
+
+Ngoài ra, chương trình cũng kiểm tra xem có ảnh người nào có kích thước hợp lệ không (kích thước của personimg phải lớn hơn 0). Nếu không có ảnh hợp lệ, chương trình sẽ tiếp tục vòng lặp và bỏ qua ảnh đó. Sau khi xử lý, hình ảnh của người sẽ được chuẩn bị để tiếp tục với mô hình nhận diện ngã.
+
+Cuối cùng trong hình 4.33, hệ thống sử dụng mô hình nhận diện ngã TFLite để phân tích hình ảnh người đã được cắt ra ở bước trước đó. Trước khi đưa hình ảnh vào mô hình, nó được chuyển thành ảnh xám (grayscale) và thay đổi kích thước về 224x224 pixel bằng các hàm OpenCV. Sau đó, hình ảnh được chuẩn hóa bằng cách chia cho 255.0 và mở rộng chiều dữ liệu để phù hợp với yêu cầu của mô hình.
+
+Hình ảnh sau khi được xử lý sẽ được đưa vào mô hình TFLite để nhận diện. Mô hình sẽ trả về một giá trị dự đoán cho mỗi lớp (ngã hoặc không ngã). Giá trị này được sử dụng để xác định lớp nào có xác suất cao nhất và nếu xác suất của lớp "fall" (ngã) lớn hơn 80 phần trăm (prob > 0.8), hệ thống sẽ đánh dấu là đã phát hiện ngã và tăng biến đếm số khung hình ngã (fallframecount).
+
+Nếu số lượng khung hình ngã liên tiếp đạt 3 và chưa gửi thông báo cảnh báo trước đó, hình ảnh của người bị ngã sẽ được lưu lại dưới tên falldetected.jpg. Sau đó, chương trình sẽ gửi email kèm theo hình ảnh đó để thông báo về sự cố ngã. Nếu lớp nhận diện không phải là "fall" hoặc xác suất của "fall" thấp hơn 80 phần trăm, hệ thống sẽ đặt lại biến đếm khung hình ngã và tiếp tục theo dõi.
+
+Thêm vào đó, trạng thái của lớp nhận diện (ví dụ: "FALL" hoặc "NOTFALL") sẽ được hiển thị trên giao diện video, kèm theo xác suất dự đoán. Màu sắc của văn bản sẽ thay đổi tùy vào lớp nhận diện: nếu là ngã, màu đỏ sẽ được sử dụng, nếu không phải ngã, màu xanh lá cây sẽ được hiển thị.
+\begin{figure}[ht]
+      \begin{center}
+      \includegraphics[scale=0.63]{core4.png}
+      \caption{Phát hiện người té ngã} \label{fig:humanfall}
+      \end{center}
+ \end{figure}
+\subsection{Khối hiển thị}
+Khối hiển thì có vai trò hiển thị hình ảnh stream từ camera, giúp cho người thân của người cần theo dõi có thể quan sát từ xa từ đó hỗ trợ họ trong việc giám sát và phát hiện các trường hợp té ngã một cách linh hoạt. Nó cũng giúp giảm thiệu việc nếu hệ thống gặp trục trặc hoặc đưa ra thông báo sai người giám sát cũng có thể quan sát lại để đảm bảo tính chính xác. Giao diện còn bao gồm các nút bấm cho phép người sử dụng quan sát theo các hướng khác nhau mà không bị giới hạn ở một góc.
+
+Thuật toán của hệ thống được thể hiện qua hình 4.34, trong đó mô tả cách hệ thống sử dụng HTML để hiển thị video stream từ camera ESP32-CAM. Cấu trúc của phần tử giao diện người dùng này được xây dựng qua một phần tử <div> chứa một phần tử <iframe>, với id="esp32camstream". Tuy nhiên, thuộc tính src của iframe chưa được xác định, có nghĩa là video sẽ không được phát cho đến khi nguồn video được chỉ định một cách chính xác.
+\begin{figure}[ht]
+      \begin{center}
+      \includegraphics[scale=0.75]{camera1.png}
+      \caption{Thuật toán hiển thị stream} \label{fig:cam1}
+      \end{center}
+ \end{figure}
+
+Tiếp theo trong hình 4.35 ta xây dựng đoạn mã JavaScript có nhiệm vụ cập nhật nguồn video cho phần tử <iframe> có id="esp32camstream". Hàm có tên updateCamStream() được định nghĩa trong đoạn mã có nhiệm vụ thay đổi thuộc tính src của phần tử iframe để trỏ đến địa chỉ IP của camera ESP32. Khi địa chỉ thiết lập, video stream từ camera ESP32 sẽ bắt đầu phát trên giao diện web.
+\begin{figure}[ht]
+      \begin{center}
+      \includegraphics[scale=0.75]{camera2.png}
+      \caption{Thuật toán lấy stream} \label{fig:cam2}
+      \end{center}
+ \end{figure}
+
+\chapter{Thi công và thử nghiệm}
+\thispagestyle{fancy}
+\section{Thiết kế mạch}
+Hiện nay, có nhiều phần mềm hỗ trợ thiết kế mạch điện như Orcad, Proteus và EasyEDA. Trong đề tài này, em lựa chọn sử dụng EasyEDA vì phần mềm này có giao diện dễ sử dụng, đầy đủ các linh kiện điện tử và tính năng thiết kế mạch in (PCB) thuận tiện. Đồng thời, em sử dụng Arduino IDE để viết và phát triển mã cho chương trình. Phần mềm này hỗ trợ quá trình soạn thảo code, giúp phát hiện và sửa lỗi nhanh chóng trước khi thực hiện chương trình trên phần cứng.
+\begin{figure}[ht]
+      \begin{center}
+      \includegraphics[scale=0.55]{PCB.png}
+      \caption{Mạch PCB} \label{fig:PCB}
+      \end{center}
+ \end{figure}
+
+Hình 5.1 minh họa mạch đã được thiết kế hoàn thiện. Mạch PCB được thiết kế để giám sát và hiển thị các chỉ số sức khỏe cơ bản của người dùng, bao gồm nhịp tim, nồng độ oxy trong máu (SpO2) và nhiệt độ cơ thể. Mạch sử dụng các linh kiện chính như ESP32, màn hình OLED, cảm biến MAX30100 (đo nhịp tim và SpO2), cảm biến MLX90614 (đo nhiệt độ cơ thể) và một số linh kiện hỗ trợ khác. Các linh kiện được bố trí hợp lý để tối ưu hóa việc truyền tín hiệu và giảm thiểu nhiễu.
+
+Tiếp theo ta cần chuẩn bị các công cụ cần thiết để tạo phần cứng hoàn chỉnh. Ở đây em sử dụng phíp đồng PCB 1 mặt, sau đó ta tiến hành cắt phíp đồng theo diện tích như trong phần PCB đã được thiết kế phía trên.
+
+Sau khi cắt tấm phíp đồng theo kích thước yêu cầu, bước tiếp theo là tiến hành in mạch. Mạch được in lên bề mặt phíp đồng bằng phương pháp ủi mạch sử dụng giấy in mạch chuyên dụng. Sau khi ủi, tấm mạch được ngâm và rửa trong dung dịch ăn mòn (thường là hỗn hợp nước muối và axit) để loại bỏ phần đồng thừa, chỉ giữ lại các đường dẫn đã in. Khi mạch đồng hoàn chỉnh thu được, tiến hành khoan lỗ tại các vị trí tương ứng với chân linh kiện. Cuối cùng, các linh kiện điện tử được hàn cố định lên mạch theo sơ đồ thiết kế ban đầu.
+
+Đối với hệ thống phát hiện té ngã, hệ thống sẽ sử dụng 4 thành phần chính bao gồm nguồn 5V DC, ESP32-CAM, ESP32 và hai servo đóng vai trò làm trục quay (pantilt). Hình 5.2 trình bày sơ đồ nguyên lý kết nối giữa hai vi điều khiển và hai động cơ servo SG90 trong hệ thống. Cụm điều khiển này đóng vai trò điều khiển chuyển động của camera theo hai trục (pan–tilt), giúp mở rộng góc nhìn và tăng khả năng bao quát khu vực giám sát.
+\begin{figure}[ht]
+      \begin{center}
+      \includegraphics[scale=0.35]{diagram.png}
+      \caption{Mạch hoàn thiện} \label{fig:diagram}
+      \end{center}
+ \end{figure}
+
+Các thiết bị được kết nối theo sơ đồ nguyên lý chặt chẽ, chia sẻ chung nguồn nuôi và nối mass đồng nhất để đảm bảo tính ổn định điện áp và tránh nhiễu tín hiệu trong toàn hệ thống. Bố cục mạch được thiết kế theo hướng mô-đun, cho phép dễ dàng mở rộng thêm cảm biến, mô-đun điều khiển hoặc các chức năng khác nếu cần thiết trong tương lai.
+\section{Mạch khi hoàn thành}
+\begin{figure}[ht]
+      \begin{center}
+      \includegraphics[scale=0.26]{mach1.jpg}
+      \caption{Mạch hoàn thiện} \label{fig:mach1}
+      \end{center}
+ \end{figure}
+Hình 5.3 minh họa mạch thực tế sau khi được thi công và hoàn thiện. Tất cả các linh kiện cần thiết đã được hàn chính xác theo sơ đồ mạch in (PCB) đã thiết kế ở phần trước. Mạch sử dụng các chân hàng rào (header pin) để kết nối các linh kiện với vi điều khiển, giúp việc tháo lắp, thay thế và kiểm tra trở nên dễ dàng hơn trong quá trình thử nghiệm và bảo trì.
+
+Việc thi công đúng theo thiết kế PCB không chỉ giúp mạch hoạt động ổn định mà còn giảm thiểu nhiễu điện, tăng độ tin cậy và khả năng mở rộng trong tương lai. Mạch đã được kiểm tra sơ bộ và sẵn sàng cho các bước thử nghiệm chức năng ở phần tiếp theo.
+
+Sau khi hoàn tất thiết kế mạch in (PCB) và tiến hành lắp đặt đầy đủ các linh kiện cần thiết, ta thu được mạch hoàn chỉnh như được minh họa trong hình 5.4. Toàn bộ các thành phần bao gồm vi điều khiển ESP32, cảm biến nhiệt độ MLX90614, cảm biến nhịp tim, SpO2 và màn hình OLED SSD1306.
+\begin{figure}[ht]
+      \begin{center}
+      \includegraphics[scale=0.17]{hoanthien2.jpg}
+      \caption{Lắp linh kiện} \label{fig:mach2}
+      \end{center}
+ \end{figure}
+
+Cuối cùng, toàn bộ mạch được lắp ráp hoàn chỉnh và được đặt trong một vỏ bọc bảo vệ như minh họa ở hình 5.5. Sau khi đóng gói, hệ thống sẽ được tiến hành kiểm tra hoạt động thực tế, đảm bảo các cảm biến hoạt động ổn định, dữ liệu đo được hiển thị đầy đủ trên màn hình OLED và được truyền thành công lên Firebase.
+\begin{figure}[ht]
+      \begin{center}
+      \includegraphics[scale=0.17]{hoanthien1.jpg}
+      \caption{Vỏ mạch} \label{fig:mach3}
+      \end{center}
+ \end{figure}
+
+Hình 5.6 minh họa hệ thống phát hiện té ngã sau khi đã được lắp ráp hoàn chỉnh, sẵn sàng cho việc kiểm thử và triển khai thực tế. Các thành phần phần cứng chính bao gồm ESP32-CAM và ESP32 đóng vai trò là bộ xử lý trung tâm, thực hiện các tác vụ điều khiển, truyền nhận dữ liệu và xử lý tín hiệu. Hai vi điều khiển được kết nối với nhau thông qua giao tiếp UART, sử dụng dây jumper để đảm bảo khả năng truyền tín hiệu ổn định và dễ dàng tháo lắp khi cần hiệu chỉnh. Toàn bộ các linh kiện được lắp đặt cố định trên một hộp màu trắng làm từ tấm fomex, đóng vai trò như một giá đỡ chắc chắn, đồng thời có thể tận dụng như một hộp đựng dụng cụ di động khi cần mang đi thử nghiệm ở các vị trí khác nhau.
+\begin{figure}[ht]
+      \begin{center}
+      \includegraphics[scale=0.17]{fallfinish.jpg}
+      \caption{Lắp ráp hệ thống té ngã} \label{fig:finish}
+      \end{center}
+ \end{figure}
+
+Thiết kế này không chỉ đảm bảo tính nhỏ gọn, linh hoạt và dễ lắp đặt, mà còn giúp người dùng dễ dàng di chuyển hệ thống đến các vị trí khác nhau trong môi trường thử nghiệm như phòng ở, hành lang và các khu vực khác. Đây là phiên bản mẫu quan trọng trong giai đoạn phát triển hệ thống, cho phép tiến hành các bước hiệu chỉnh, đánh giá hiệu suất mô hình nhận diện và kiểm tra độ ổn định của toàn bộ quá trình từ thu thập hình ảnh đến xử lý và cảnh báo. Những kết quả thử nghiệm này sẽ là cơ sở quan trọng để cải tiến thuật toán, nâng cấp phần cứng và hướng đến một hệ thống hoàn thiện hơn trong tương lai.
+\section{Hệ thống hoạt động}
+Hình 5.7 minh họa mạch sau khi đã được cấp nguồn và đi vào hoạt động. Tại thời điểm này, hệ thống bắt đầu thực hiện các chức năng giám sát theo đúng thiết kế. Thông tin hiển thị rõ ràng và cập nhật theo thời gian thực, giúp người dùng có thể quan sát trực tiếp chỉ số nhiệt độ ngay trên thiết bị mà không cần thông qua máy tính hay phần mềm trung gian.
+\begin{figure}[ht]
+      \begin{center}
+      \includegraphics[scale=0.38]{action1.jpg}
+      \caption{Mạch hoạt động} \label{fig:mach4}
+      \end{center}
+ \end{figure}
+
+Bên cạnh đó, vi điều khiển ESP32 sẽ tiến hanh đưa dữ liệu thông số lên Firebase theo các node, mỗi node là một lần dữ liệu được đưa lên theo chu kỳ là 3 phút một lần.
+\begin{figure}[ht]
+      \begin{center}
+      \includegraphics[scale=0.6]{fire1.png}
+      \caption{Dữ liệu trên Firebase} \label{fig:fire1}
+      \end{center}
+ \end{figure}
+
+Từ phía phần mềm, hệ thống sử dụng mã Python để kết nối đến Firebase và liên tục đọc dữ liệu mới được gửi từ ESP32. Sau đó, chương trình tiến hành kiểm tra các trường hợp bất thường bằng cách đưa dữ liệu vào mô hình học máy SVC đã được huấn luyện trước đó. Trong hình 5.9, hệ thống đã phân loại đầu vào với kết quả đánh giá là [0], tương ứng với trạng thái sức khỏe "bình thường".
+\begin{figure}[ht]
+      \begin{center}
+      \includegraphics[scale=0.35]{action2.png}
+      \caption{Phát hiện tình trạng sức khỏe} \label{fig:mach5}
+      \end{center}
+ \end{figure}
+
+Đồng thời, hệ thống sau khi đọc dữ liệu thành công từ Firebase và đưa ra dự đoán thông qua mô hình học máy sẽ gửi ngược lại Firebase một node mới chứa đầy đủ thông tin: các thông số sức khỏe (nhịp tim, SpO2, nhiệt độ cơ thể), kết quả dự đoán và thời gian hệ thống đưa ra kết luận như minh họa trong hình 5.10. Việc lưu lại thông tin này không chỉ phục vụ cho mục đích truy vết và thống kê mà còn đóng vai trò là nguồn dữ liệu đầu vào để hệ thống giao diện web truy xuất và hiển thị.
+\begin{figure}[ht]
+      \begin{center}
+      \includegraphics[scale=0.57]{fire2.png}
+      \caption{Gửi dữ liệu dự đoán lên Firebase} \label{fig:fire2}
+      \end{center}
+ \end{figure}
+
+Khi mô hình phát hiện dấu hiệu bất thường, hệ thống sẽ tự động gửi email cảnh báo đến người thân hoặc bác sĩ. Nội dung email liệt kê đầy đủ các chỉ số vừa đo và nhận định tình trạng sức khỏe theo hai trường hợp là bệnh nhẹ và nguy hiểm. Trong hình 5.11, hệ thống nhận định đây là tình trạng bệnh nhẹ, khuyến nghị theo dõi thêm trong thời gian tới.
+\begin{figure}[ht]
+      \begin{center}
+      \includegraphics[scale=0.59]{action3.png}
+      \caption{Gửi cảnh báo qua email} \label{fig:mach6}
+      \end{center}
+ \end{figure}
+
+Sau đó, hệ thống sẽ cung cấp các dữ liệu đã lưu trước đó lên một giao diện web thời gian thực hiển thị trực quan các chỉ số đo được. Các chỉ số được cập nhật với giá trị mới nhất từ Firebase, đảm bảo tính chính xác và ổn định.
+\begin{figure}[ht]
+      \begin{center}
+      \includegraphics[scale=0.5]{action5.png}
+      \caption{Giao diện web} \label{fig:mach7}
+      \end{center}
+ \end{figure}
+
+Trong hình 5.12, ba chỉ số chính gồm lượng oxy trong máu (SpO2), nhiệt độ cơ thể và nhịp tim được trình bày rõ ràng bằng ba khối thông tin (card) riêng biệt. Mỗi khối sử dụng màu sắc và kiểu chữ dễ nhìn để hiển thị giá trị đo được, kèm theo đơn vị cụ thể, giúp người dùng dễ dàng nhận biết từng thông số mà không bị nhầm lẫn. Bên dưới các chỉ số này là phần đánh giá tổng quan tình trạng sức khỏe, được hệ thống tự động đưa ra dựa trên kết quả phân tích từ mô hình học máy. Hệ thống đánh giá đây là tình trạng “Tốt” và hiển thị dòng chữ màu xanh lá cây bên dưới. Nếu là trạng thái bị bệnh thì sẽ là dòng chữ vàng hiển thị "Bị bệnh" và dòng chữ đỏ trong trường hợp "Nguy hiểm".
+
+Cuối cùng, để phục vụ cho việc giám sát và đánh giá diễn biến sức khỏe liên tục, hệ thống cung cấp một biểu đồ trực quan hóa dữ liệu trên giao diện web. Biểu đồ thể hiện ba chỉ số quan trọng là nhịp tim (đường màu đỏ), nồng độ oxy trong máu (đường màu xanh dương), nhiệt độ cơ thể (đường màu xanh lá). Trên trục hoành là mốc thời gian tương ứng với từng lần đo, trong khi trục tung thể hiện giá trị đo được của các chỉ số sức khỏe. Biểu đồ cho thấy sự biến thiên rõ rệt của nhịp tim, SpO2 và nhiệt độ cơ thể.
+
+Việc hiển thị biểu đồ không chỉ giúp người dùng dễ dàng theo dõi sự thay đổi của các chỉ số sinh lý, mà còn hỗ trợ bác sĩ hoặc người thân đánh giá được xu hướng sức khỏe, từ đó có thể phát hiện sớm các dấu hiệu nguy hiểm để can thiệp kịp thời.
+\begin{figure}[ht]
+      \begin{center}
+      \includegraphics[scale=0.48]{action6.png}
+      \caption{Biểu đồ sức khỏe} \label{fig:mach8}
+      \end{center}
+ \end{figure}
+
+Hình 5.14 minh họa hệ thống phát hiện té ngã hoạt động, ESP32-CAM sẽ khởi tạo và phát ra một giao diện web trực quan, bao gồm luồng video thời gian thực cùng với các nút điều hướng điều khiển camera như: lên, xuống, trái, phải và thanh điều chỉnh độ sáng đèn LED. Giao diện này cho phép người dùng theo dõi hình ảnh trực tiếp từ camera và linh hoạt điều chỉnh góc quan sát để phù hợp với không gian thực tế cần giám sát.
+\begin{figure}[ht]
+      \begin{center}
+      \includegraphics[scale=0.48]{giaodien.png}
+      \caption{Giao diện luồng video} \label{fig:giaodien}
+      \end{center}
+ \end{figure}
+
+Tiếp theo, khối xử lý trung tâm sẽ tiến hành nhận luồng video thời gian thực được truyền từ ESP32-CAM, trích xuất từng khung hình riêng lẻ và xử lý bằng mô hình học sâu đã được huấn luyện từ trước. Mô hình này có nhiệm vụ phát hiện đối tượng người trong ảnh và nhận diện hành vi đang diễn ra, từ đó phân loại hành vi thành hai trạng thái chính: “Té ngã” (FALL) và “Không té ngã” (NOT-FALL) với độ chính xác cao. Quá trình xử lý được tối ưu để đảm bảo hệ thống có thể đưa ra phản hồi gần như tức thời sau khi quan sát được chuyển động nghi vấn. Hình 5.15 minh họa kết quả đầu ra của hệ thống với hai tình huống điển hình: bên trái là trường hợp mô hình phát hiện hành vi té ngã với độ tin cậy tuyệt đối (FALL – 1.00), trong khi bên phải thể hiện hành vi đứng bình thường với độ tin cậy cao (NOT-FALL – 0.98). Kết quả này cho thấy mô hình có khả năng phân biệt rõ ràng giữa các tư thế khác nhau của con người, làm cơ sở để đưa ra các quyết định cảnh báo phù hợp.
+\begin{figure}[ht]
+      \begin{center}
+      \includegraphics[scale=0.5]{fall_detection_comparison.png}
+      \caption{Hai trạng thái đầu ra} \label{fig:comparison}
+      \end{center}
+ \end{figure}
+
+Cuối cùng dựa trên kết quả phân loại, nếu phát hiện hành vi té ngã, hệ thống sẽ ngay lập tức gửi một email cảnh báo đến người giám sát. Email bao gồm tiêu đề cảnh báo rõ ràng, nội dung cảnh báo bằng tiếng Anh và hình ảnh đính kèm minh họa khung hình phát hiện té ngã. Những thứ trên giúp người nhận kiểm tra và xác minh tình huống kịp thời, giảm thiểu rủi ro và đảm bảo trong trường hợp hệ thống cảnh báo sai người dùng vẫn có thể nhận biết được.
+\begin{figure}[ht]
+      \begin{center}
+      \includegraphics[scale=0.7]{alarm.png}
+      \caption{Gửi cảnh báo té ngã} \label{fig:alarm}
+      \end{center}
+ \end{figure}
+
+\chapter{Kết luận}
+\thispagestyle{fancy}
+\section{Tổng kết đề tài}
+Trong bối cảnh dân số già hóa và nhu cầu chăm sóc sức khỏe từ xa ngày càng gia tăng, đề tài “Hệ thống giám sát sức khỏe và phát hiện té ngã theo thời gian thực” đã được xây dựng nhằm cung cấp một giải pháp toàn diện, hiệu quả và có tính ứng dụng thực tiễn cao. Hệ thống được thiết kế để đáp ứng đồng thời hai mục tiêu: theo dõi các chỉ số sinh lý quan trọng (nhiệt độ, nhịp tim, SpO2) và phát hiện sớm các tình huống té ngã có thể gây nguy hiểm đến tính mạng người cao tuổi.
+
+Qua quá trình nghiên cứu, thiết kế và triển khai thực tế, hệ thống đã cho thấy khả năng hoạt động ổn định và độ chính xác cao. Việc tích hợp các cảm biến y sinh như MLX90614 và MAX30100 với vi điều khiển ESP32 cho phép thu thập và xử lý dữ liệu sức khỏe theo thời gian thực. Bên cạnh đó, mô hình học máy SVC giúp phân tích và cảnh báo sớm các dấu hiệu bất thường, góp phần nâng cao hiệu quả chăm sóc và phòng ngừa rủi ro sức khỏe.
+
+Ở khía cạnh thị giác máy tính, mô hình phát hiện té ngã được xây dựng bằng cách kết hợp các kỹ thuật học sâu như CNN và MobileNetV2, kết hợp với mô hình nhận dạng người YOLO. Việc chuyển đổi mô hình sang định dạng TensorFlow Lite đã giúp tối ưu hiệu năng và khả năng triển khai trên các thiết bị nhúng có tài nguyên giới hạn như ESP32-CAM. Hệ thống cảnh báo ngã qua email, cùng với giao diện giám sát trực quan, giúp người thân hoặc nhân viên y tế kịp thời theo dõi và phản ứng với các tình huống khẩn cấp. Ngoài ra, cơ sở dữ liệu Firebase và giao diện Web/Mobile được tích hợp nhằm đảm bảo tính kết nối liên tục, đồng bộ dữ liệu và nâng cao trải nghiệm người dùng.
+
+Các kết quả kiểm thử thực tế cho thấy hệ thống có thể hoạt động ổn định, phát hiện đúng các tình huống nguy hiểm và gửi cảnh báo qua email cho người giám sát với độ trễ thấp, góp phần nâng cao chất lượng cuộc sống và sự an toàn cho người dùng.
+\section{Ưu điểm của hệ thống}
+Đa chức năng – tích hợp giám sát sức khỏe và phát hiện té ngã: Hệ thống không chỉ theo dõi các chỉ số sinh học mà còn nhận diện được các tình huống ngã nguy hiểm thông qua hình ảnh.
+
+Phản ứng nhanh, cảnh báo kịp thời: Khi phát hiện dấu hiệu bất thường về sức khỏe hoặc té ngã, hệ thống tự động gửi email cảnh báo đến người thân/bác sĩ để xử lý kịp thời.
+
+Chi phí thấp, dễ triển khai: Sử dụng các module phổ biến như ESP32, ESP32-CAM, MLX90614, MAX30100 nên phù hợp với quy mô hộ gia đình.
+
+Dễ mở rộng và nâng cấp: Có thể bổ sung thêm cảm biến, mô hình AI hoặc tích hợp ứng dụng di động trong tương lai.
+
+Lưu trữ dữ liệu thời gian thực: Firebase đảm bảo khả năng truy cập và đồng bộ dữ liệu mọi lúc, mọi nơi.
+
+Hiển thị trực quan, dễ sử dụng: Giao diện Web/Mobile đơn giản, hiển thị rõ các chỉ số sức khỏe và hình ảnh giám sát.
+\section{Hạn chế của hệ thống}
+Độ chính xác vẫn phụ thuộc vào điều kiện môi trường: Ánh sáng yếu, góc nhìn hạn chế có thể ảnh hưởng đến kết quả nhận diện hình ảnh.
+
+Chưa hỗ trợ nhiều người dùng cùng lúc: Hệ thống hiện tại chỉ theo dõi một đối tượng tại một thời điểm.
+
+Chưa có chức năng lưu trữ lịch sử dài hạn hoặc xuất báo cáo: Firebase chỉ lưu dữ liệu tạm thời, chưa hỗ trợ trích xuất thống kê chuyên sâu.
+
+Mô hình nhận diện còn đơn giản: Mặc dù hiệu quả tương đối tốt, mô hình vẫn có thể nhầm lẫn giữa một số tư thế như nằm và té ngã nếu điều kiện không tối ưu.
+
+Phụ thuộc vào kết nối mạng Wi-Fi: Nếu mất kết nối Internet, hệ thống sẽ không thể gửi cảnh báo hoặc lưu dữ liệu lên Firebase.
+\section{Định hướng phát triển}
+Để nâng cao khả năng ứng dụng thực tiễn và mở rộng hệ thống trong tương lai, một số hướng phát triển tiềm năng bao gồm:
+\newpage
+1. Cải thiện mô hình học máy:
+
+Sử dụng mô hình sâu hơn như LSTM hoặc Transformer để tăng khả năng phân biệt hành vi có chuỗi thời gian như té ngã.
+
+Huấn luyện mô hình trên tập dữ liệu lớn hơn và thực tế hơn, thu thập từ nhiều độ tuổi, môi trường khác nhau.
+
+2. Hỗ trợ nhiều người dùng:
+
+Nâng cấp hệ thống để theo dõi và phân biệt nhiều người trong cùng một khung hình.
+
+Quản lý danh sách người dùng theo ID, lưu trữ và hiển thị dữ liệu riêng biệt.
+
+3. Tích hợp thêm cảm biến:
+
+Bổ sung gia tốc kế/ con quay hồi chuyển (IMU) để hỗ trợ phát hiện chuyển động bất thường.
+
+Cảm biến ECG, nhiệt độ môi trường, độ ẩm,...
+
+4. Phát triển ứng dụng di động (App):
+
+Xây dựng app Android/iOS giúp theo dõi dữ liệu, nhận thông báo đẩy (push notification), xem video trực tiếp.
+
+Quản lý hồ sơ bệnh nhân, xem thống kê lịch sử sức khỏe và tình trạng té ngã.
+
+5. Tự động hóa phản ứng:
+
+Kết nối hệ thống với loa cảnh báo, đèn nhấp nháy hoặc cuộc gọi khẩn cấp khi có sự cố.
+
+Cho phép người dùng phản hồi lại cảnh báo từ app (xác nhận có ngã hay không).
+
+6. Nâng cao tính bảo mật và an toàn dữ liệu:
+
+Bảo vệ kết nối Firebase bằng xác thực người dùng, hạn chế truy cập trái phép.
+
+Mã hóa dữ liệu gửi qua email hoặc lưu trữ.
+\section{Kết luận chung}
+Đề tài đã hoàn thành mục tiêu ban đầu, chứng minh tính khả thi trong việc xây dựng một hệ thống giám sát sức khỏe và phát hiện té ngã hiệu quả, giá thành rẻ, dễ triển khai và có thể ứng dụng rộng rãi trong các hộ gia đình, trung tâm chăm sóc người cao tuổi. Với các cải tiến trong tương lai, hệ thống hoàn toàn có thể phát triển thành một sản phẩm thương mại có giá trị thực tiễn và xã hội cao.
+%\chapter*{Tài liệu tham khảo}
+\bibliographystyle{apalike}
+\bibliography{references.bib} % Ensure you have a bibliography file
+\thispagestyle{fancy}
+\nocite{*} 
+% Start the appendix
+
+\appendix
+\clearpage % Start a new page
+\addtocontents{toc}{\protect\renewcommand{\protect\cftchappresnum}{\appendixname }}
+%\renewcommand{\chaptername}{PHỤ LỤC}
+%\renewcommand{\contentslabel}{PHỤ LỤC}
+%\pagenumbering{arabic}
+\renewcommand{\thepage}{{\appendixpref}-\arabic{page}}
+\setcounter{page}{1}
+
+\titleformat{\chapter}[hang]
+  {\normalfont\bfseries\centering\fontsize{14}{16}\selectfont} % Formatting for chapter titles
+  {\MakeUppercase{\appendixname} \thechapter.} % Chapter number
+  {1em} % No space between chapter number and title
+  {\normalfont\bfseries\fontsize{14}{16}\selectfont\MakeUppercase} % Title formatting to uppercase
+
+\titlecontents{chapter}
+[7.5em] % ie, width of contentslabel + 0.5em
+{\normalfont\bfseries}
+%{\bigskip}
+{\contentslabel[\MakeUppercase\appendixname~\thecontentslabel]{7em}\MakeUppercase}%\thecontentslabel
+{\hspace*{-7em}\MakeUppercase}
+{\hfill\contentspage}[\medskip]
+
+\fancypagestyle{fancy}{%
+  \fancyhf{} % Clear header and footer fields
+  \fancyhead[C]{
+  \begin{center}
+    {\bfseries\fontsize{11}{13}\selectfont \MakeUppercase{\appendixheader} \\[0.0cm]}
+    {\bfseries\fontsize{11}{13}\selectfont {{\pageprefix} {\thepage}}}
+  \end{center}
+}
+  \fancyfoot[L]{\textbf{\thesistitleText}}
+  \renewcommand{\footrulewidth}{0.5pt} % Width of the horizontal rule
+}
+\pagestyle{fancy}
+
+%\addcontentsline{toc}{chapter} % Add Appendix to the ToC
+\chapter{Chứng minh Bổ đề 2.1} % This will start the appendix chapters
+\thispagestyle{appendixstyle} % Apply the new style to all Appendices
+
+% Another appendix chapter
+\clearpage
+\chapter{Mã nguồn}
+\thispagestyle{appendixstyle}
+\VerbatimInput[
+  fontsize=\normalsize,
+  breaklines=true,
+  breakanywhere=true
+]{Code_cleaned.txt}
+
+\end{document}

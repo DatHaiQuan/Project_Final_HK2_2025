@@ -1,0 +1,34 @@
+\babel@toc {english}{}\relax 
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {2.1}{\ignorespaces Cấu trúc mạng CNN}}{6}{figure.caption.5}%
+\contentsline {figure}{\numberline {2.2}{\ignorespaces Kiến trúc xếp tầng 3 bậc}}{8}{figure.caption.6}%
+\contentsline {figure}{\numberline {2.3}{\ignorespaces Cấu trúc của 3 mạng MTCNN}}{10}{figure.caption.7}%
+\contentsline {figure}{\numberline {2.4}{\ignorespaces Cấu trúc mô hình Facenet}}{15}{figure.caption.9}%
+\contentsline {figure}{\numberline {2.5}{\ignorespaces Biểu đồ so sánh độ chính xác của các mô hình nhận diện gương mặt}}{19}{figure.caption.11}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {3.1}{\ignorespaces Sơ đồ kết nối của hệ thống}}{28}{figure.caption.13}%
+\contentsline {figure}{\numberline {3.2}{\ignorespaces Sơ đồ khối tổng thể của hệ thống}}{29}{figure.caption.14}%
+\contentsline {figure}{\numberline {3.3}{\ignorespaces Raspberry Pi 5}}{30}{figure.caption.15}%
+\contentsline {figure}{\numberline {3.4}{\ignorespaces Giao diện GUI}}{32}{figure.caption.16}%
+\contentsline {figure}{\numberline {3.5}{\ignorespaces Lưu đồ thuật toán hệ thống}}{34}{figure.caption.17}%
+\contentsline {figure}{\numberline {3.6}{\ignorespaces Giao diện chính của web}}{38}{figure.caption.18}%
+\contentsline {figure}{\numberline {3.7}{\ignorespaces Giao diện tạo mã QR}}{39}{figure.caption.19}%
+\contentsline {figure}{\numberline {3.8}{\ignorespaces Lưu đồ thuật toán nhận diện gương mặt}}{40}{figure.caption.20}%
+\contentsline {figure}{\numberline {3.9}{\ignorespaces Các tọa độ vector gương mặt}}{41}{figure.caption.21}%
+\contentsline {figure}{\numberline {3.10}{\ignorespaces Nhận diện thành công gương mặt}}{41}{figure.caption.22}%
+\contentsline {figure}{\numberline {3.11}{\ignorespaces Đọc dữ liệu từ mã QR}}{42}{figure.caption.23}%
+\contentsline {figure}{\numberline {3.12}{\ignorespaces Mô hình của vỏ 3D hệ thống}}{43}{figure.caption.24}%
+\contentsline {figure}{\numberline {3.13}{\ignorespaces Mạch PCB hệ thống}}{43}{figure.caption.25}%
+\newpage 
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {4.1}{\ignorespaces Phía trong hộp đựng}}{46}{figure.caption.26}%
+\contentsline {figure}{\numberline {4.2}{\ignorespaces Mô hình hệ thống hoàn thiện}}{47}{figure.caption.27}%
+\contentsline {figure}{\numberline {4.3}{\ignorespaces Giao diện GUI hiện thị trên hệ thống}}{48}{figure.caption.28}%
+\contentsline {figure}{\numberline {4.4}{\ignorespaces Dữ liệu gương mặt được huấn luyện thành công}}{49}{figure.caption.29}%
+\contentsline {figure}{\numberline {4.5}{\ignorespaces Giao diện kết quả nhận diện gương mặt thành công}}{50}{figure.caption.30}%
+\contentsline {figure}{\numberline {4.6}{\ignorespaces Biểu đồ hiệu suất tổng thể của hệ thống}}{53}{figure.caption.34}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsfinish 
